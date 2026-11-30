@@ -392,11 +392,17 @@ function SiteSetting() {
       setFailure(failure instanceof Error ? failure.message : String(failure));
     }
   };
-  return <>
-    <button disabled={!store.isReady || store.isLoading} onClick={() => void run()}>Load setting</button>
-    {(failure ?? store.error?.message) && <span role="alert">{failure ?? store.error?.message}</span>}
-    <pre>{JSON.stringify(result)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={!store.isReady || store.isLoading} onClick={() => void run()}>
+        Load setting
+      </button>
+      {(failure ?? store.error?.message) && (
+        <span role="alert">{failure ?? store.error?.message}</span>
+      )}
+      <pre>{JSON.stringify(result)}</pre>
+    </>
+  );
 }
 ```
 
@@ -503,4 +509,4 @@ Contract: see [SPFxSiteKeyValueStoreResult.save](site-key-value-store.md#spfxsit
 
 ### Source (7)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxSiteKeyValueStore.ts:209](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxSiteKeyValueStore.ts#L209)
+[packages/spfx-react-toolkit/src/hooks/useSPFxSiteKeyValueStore.ts:403](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxSiteKeyValueStore.ts#L403)

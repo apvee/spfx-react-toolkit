@@ -302,8 +302,15 @@ import { FileFolderPicker } from '@apvee/spfx-react-toolkit/controls/file-folder
 ```tsx
 import * as React from 'react';
 import { FileFolderPicker } from '@apvee/spfx-react-toolkit';
-<FileFolderPicker label="Documents" defaultValue={[]} multiselect extensions={['.pdf']}
-  scope={{ kind: 'siteCollection' }} onChange={data => console.log(data.values)} />
+
+<FileFolderPicker
+  label="Documents"
+  defaultValue={[]}
+  multiselect
+  extensions={['.pdf']}
+  scope={{ kind: 'siteCollection' }}
+  onChange={data => console.log(data.values)}
+/>;
 ```
 
 #### Choose current-user OneDrive root or Projects folder
@@ -404,7 +411,7 @@ Owned Field with one Fluent Input-styled tag surface, mode-specific opening acti
 
 ### Source (10)
 
-[packages/spfx-react-toolkit/src/controls/file-folder-picker/file-folder-picker.tsx:106](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/file-folder-picker/file-folder-picker.tsx#L106)
+[packages/spfx-react-toolkit/src/controls/file-folder-picker/file-folder-picker.tsx:252](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/file-folder-picker/file-folder-picker.tsx#L252)
 
 ## FileFolderPickerChangeData
 

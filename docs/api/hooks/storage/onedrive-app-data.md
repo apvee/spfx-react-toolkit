@@ -226,6 +226,8 @@ import { useSPFxOneDriveAppData } from '@apvee/spfx-react-toolkit/hooks';
 
 - JSON settings belong to the authenticated user and application in OneDrive.
 
+Mount below the matching SPFx provider with Fluent peers and approved app-folder grants. Start gates all Graph initialization. This scenario disables autoFetch and createIfMissing and supplies no defaultValue. Only explicit Write replaces the fixed file; it does not create a folder. Reset preserves the operational child, original hook callbacks and pending read/write locks, restores local drafts and hides stale output without clearing hook state, cancelling I/O or rolling back accepted writes. T remains an expected JSON shape, not runtime validation.
+
 ### Throws (3)
 
 - When called outside an SPFx provider.
@@ -240,9 +242,15 @@ import { useSPFxOneDriveAppData } from '@apvee/spfx-react-toolkit';
 
 function Settings() {
   const file = useSPFxOneDriveAppData<{ theme: string }>('settings.json', {
-    folder: 'dashboard', autoFetch: false, defaultValue: { theme: 'dark' }
+    folder: 'dashboard',
+    autoFetch: false,
+    defaultValue: { theme: 'dark' }
   });
-  return <button onClick={file.load} disabled={file.isLoading}>Load settings</button>;
+  return (
+    <button onClick={file.load} disabled={file.isLoading}>
+      Load settings
+    </button>
+  );
 }
 ```
 
@@ -381,4 +389,4 @@ Contract: see [SPFxOneDriveAppDataResult.write](onedrive-app-data.md#spfxonedriv
 
 ### Source (5)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxOneDriveAppData.ts:230](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxOneDriveAppData.ts#L230)
+[packages/spfx-react-toolkit/src/hooks/useSPFxOneDriveAppData.ts:323](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxOneDriveAppData.ts#L323)

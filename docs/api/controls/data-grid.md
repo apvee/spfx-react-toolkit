@@ -31,12 +31,21 @@ import { createDataGrid } from '@apvee/spfx-react-toolkit/controls/data-grid';
 
 ### Examples
 
+#### Create a typed descriptor grid
+
 ```tsx
 import * as React from 'react';
 import { createDataGrid } from '@apvee/spfx-react-toolkit';
-const Projects = createDataGrid<{ id:number; title:string }>();
-const columns = Projects.defineColumns(c => [c.text({ id:'title', header:'Title', field:'title' })]);
-<Projects items={[{ id:1, title:'Plan' }]} getRowId={row => row.id} columns={columns} />;
+
+const Projects = createDataGrid<{ id: number; title: string }>();
+const columns = Projects.defineColumns(c => [
+  c.text({ id: 'title', header: 'Title', field: 'title' })
+]);
+<Projects
+  items={[{ id: 1, title: 'Plan' }]}
+  getRowId={row => row.id}
+  columns={columns}
+/>;
 ```
 
 ### Type
@@ -215,7 +224,7 @@ Contract: see [DataGridSuite.defineColumns](data-grid.md#datagridsuite).
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/data-grid/create-data-grid.ts:30](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/data-grid/create-data-grid.ts#L30)
+[packages/spfx-react-toolkit/src/controls/data-grid/create-data-grid.ts:355](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/data-grid/create-data-grid.ts#L355)
 
 ## ActionsColumnProps
 
@@ -5923,11 +5932,16 @@ import { DataGrid } from '@apvee/spfx-react-toolkit/controls/data-grid';
 
 ### Examples (98)
 
+#### Render a dynamic title column
+
 ```tsx
 import * as React from 'react';
 import { DataGrid } from '@apvee/spfx-react-toolkit';
+
 const rows = [{ id: 1, title: 'Plan' }];
-<DataGrid items={rows} getRowId={row => String(row.id)}><DataGrid.TextColumn id="title" header="Title" field="title" /></DataGrid>
+<DataGrid items={rows} getRowId={row => String(row.id)}>
+  <DataGrid.TextColumn id="title" header="Title" field="title" />
+</DataGrid>;
 ```
 
 ### Signatures (42)
@@ -6140,7 +6154,7 @@ Contract: see [DynamicDataGridSuite.defineColumns](data-grid.md#dynamicdatagrids
 
 ### Source (87)
 
-[packages/spfx-react-toolkit/src/controls/data-grid/data-grid.tsx:283](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/data-grid/data-grid.tsx#L283)
+[packages/spfx-react-toolkit/src/controls/data-grid/data-grid.tsx:408](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/data-grid/data-grid.tsx#L408)
 
 ## DataGridColumnCollection
 

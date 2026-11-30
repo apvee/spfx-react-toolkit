@@ -75,6 +75,8 @@ import { useSPFxHubSiteInfo } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (2)
 
+#### Read the native hub association
+
 ```tsx
 import * as React from 'react';
 import { useSPFxHubSiteInfo } from '@apvee/spfx-react-toolkit';
@@ -116,7 +118,7 @@ Hub association, optional URL/ID, asynchronous loading state and optional error.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxHubSiteInfo.ts:77](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxHubSiteInfo.ts#L77)
+[packages/spfx-react-toolkit/src/hooks/useSPFxHubSiteInfo.ts:161](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxHubSiteInfo.ts#L161)
 
 ## SPFxListInfo
 
@@ -177,6 +179,8 @@ import { useSPFxListInfo } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (4)
 
+#### Read ListInfo metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxListInfo } from '@apvee/spfx-react-toolkit';
@@ -225,7 +229,7 @@ SPFxListInfo
 
 ### Source (4)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxListInfo.ts:71](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxListInfo.ts#L71)
+[packages/spfx-react-toolkit/src/hooks/useSPFxListInfo.ts:95](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxListInfo.ts#L95)
 
 ## SPFxGroupInfo
 
@@ -331,6 +335,8 @@ import { useSPFxSiteInfo } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (7)
 
+#### Read SiteInfo metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxSiteInfo } from '@apvee/spfx-react-toolkit';
@@ -375,7 +381,7 @@ Web/site identifiers, URLs and metadata, with optional group/classification/logo
 
 ### Source (7)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxSiteInfo.ts:113](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxSiteInfo.ts#L113)
+[packages/spfx-react-toolkit/src/hooks/useSPFxSiteInfo.ts:139](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxSiteInfo.ts#L139)
 
 ## SPFxUserInfo
 
@@ -435,6 +441,8 @@ import { useSPFxUserInfo } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (9)
 
+#### Read UserInfo metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxUserInfo } from '@apvee/spfx-react-toolkit';
@@ -470,7 +478,7 @@ Login/display names, optional email and external-guest flag.
 
 ### Source (9)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxUserInfo.ts:64](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxUserInfo.ts#L64)
+[packages/spfx-react-toolkit/src/hooks/useSPFxUserInfo.ts:86](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxUserInfo.ts#L86)
 
 ## SPFxUserPhotoOptions
 
@@ -694,11 +702,15 @@ import { useSPFxUserPhoto } from '@apvee/spfx-react-toolkit/hooks';
 
 - an avatar must load a Graph photo with hook-owned object URL cleanup.
 
+Mount below the matching SPFx provider with Fluent peers. Start gates Graph initialization; Run alone requests /me at the default 240x240 and displays it at 96px. Reset preserves the operational child and pending request: a late current success may create a hidden hook-owned URL. Only normal replacement, target change, failure or unmount revokes it. Reset does not clear hook state or cancel I/O.
+
 ### Throws (5)
 
 - Missing SPFx provider or synchronous Graph factory-consumption failures.
 
 ### Examples (13)
+
+#### Basic usage
 
 ```tsx
 import * as React from 'react';
@@ -706,7 +718,11 @@ import { useSPFxUserPhoto } from '@apvee/spfx-react-toolkit';
 
 function ProfilePhoto() {
   const photo = useSPFxUserPhoto({ email: 'user@contoso.com', size: '96x96' });
-  return photo.photoUrl ? <img src={photo.photoUrl} alt="Profile" /> : <span>{photo.error?.message}</span>;
+  return photo.photoUrl ? (
+    <img src={photo.photoUrl} alt="Profile" />
+  ) : (
+    <span>{photo.error?.message}</span>
+  );
 }
 ```
 
@@ -753,4 +769,4 @@ Contract: see [SPFxUserPhotoResult.reload](user-site.md#spfxuserphotoresult).
 
 ### Source (14)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxUserPhoto.ts:210](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxUserPhoto.ts#L210)
+[packages/spfx-react-toolkit/src/hooks/useSPFxUserPhoto.ts:274](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxUserPhoto.ts#L274)

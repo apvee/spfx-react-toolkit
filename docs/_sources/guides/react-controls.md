@@ -46,7 +46,7 @@ Use `useSx` descriptors or the host's Griffel classes for authored layout and dy
 
 ## Local examples and real-host validation
 
-The private sample's lazy control tabs exercise actual components: Cards, Description List, Pagination, DataGrid, Form, Stage, SettingsGroup/AccordionGroup, StateMessage, AutoSkeleton, RelativeTime, EditableText, FormattedText, pickers and all three trims. Native Property Pane examples exercise array persistence and cascading entity sources. Versioned conformance fixtures preserve broader state, native-comparison and isolation cases separately from those product examples.
+The private sample's generated explorer scenarios exercise actual components: ContentCard, PreviewCard, DescriptionList, Pagination, DataGrid, Form, Stage, SettingsGroup/AccordionGroup, StateMessage, AutoSkeleton, RelativeTime, EditableText, FormattedText, pickers and all three trims. Native Property Pane examples exercise array persistence and cascading entity sources. Versioned conformance fixtures preserve broader state, native-comparison and isolation cases separately from those product examples.
 
 Build the library before the app because the sample imports compiled `lib`; restart a running serve process after library source changes. [Development verification](../development/verification.md) and [browser checks](../development/verification.md#local-browser-checks) distinguish static/Node evidence from rendered checks. Local tests, mock transports and builds do not establish authenticated SharePoint, Graph consent, native Apply/save/reopen, keyboard/screen-reader behavior or Microsoft's hosted picker traffic. Record those outcomes through the [SharePoint validation guides](../development/sharepoint-validation/INDEX.md).
 
@@ -62,7 +62,7 @@ The lazy Stage tab shows one configurable two-field editor in Dialog, Drawer or 
 
 ## Report cards
 
-The lazy CardsPanel follows the realistic report mockup: one PreviewCard by default, with selectable ContentCard, title/description, orientation and standard/compact widths, loading/disabled and explicit image failure/recovery commands. Shared notes survive ordinary properties and type changes. Its outline configuration holds compact status and collapsed diagnostics; those options affect the same card and never introduce native comparisons. The live card renders directly afterward without a padded demo surface. Full slot/empty-media/native/isolation regressions remain in [versioned conformance fixtures](../../../tests/fixtures/demo-control-isolation/cards-regressions.tsx). Browser and authenticated host execution must be reported separately.
+The generated PreviewCard scenario configures one report with editable title/description, orientation, standard/compact widths, loading/disabled and explicit image failure/recovery commands. ContentCard has its own working interaction/slot scenario. A compact PreviewCard-owned integration scenario switches between the two card types while retaining caller-owned title, description and notes; changing the component type replaces the card subtree. Each selected scenario has one outline configuration, compact status and collapsed diagnostics above its actual subject. Full slot/empty-media/native/isolation regressions remain in [versioned conformance fixtures](../../../tests/fixtures/demo-control-isolation/cards-regressions.tsx). Browser and authenticated host execution must be reported separately.
 
 ## Accordion and settings groups
 
@@ -188,7 +188,7 @@ Native Card events, focus modes, selection, checkbox and floating action pass th
 
 The card requires the existing shared React 17, Fluent and Griffel peers and host theme/renderer; no SPFx provider or new dependencies are required. Stable detail ancestry preserves caller controls across theme, direction and preview orientation changes. See [PreviewCard](../../api/controls/preview-card.md) for media.
 
-The lazy CardsPanel selects one ContentCard or PreviewCard report in the same position, with shared title, description and retained notes. One outline configuration contains the relevant properties, simulation commands, compact status and collapsed diagnostics. Control-owned actions remain inside the card. Native comparison, literal/callback slots and independent/RTL regression cases remain in the versioned [card conformance fixture](../../../tests/fixtures/demo-control-isolation/cards-regressions.tsx), exercised alongside the product by source/compiled browser checks. Report local and authenticated host results separately.
+The source-owned ContentCard and PreviewCard scenarios each mount an independent real card with caller controls. A separate type-switch scenario keeps title, description and notes in its caller while replacing one card type with the other. Ordinary layout, loading, theme and direction changes retain native children within a card. Native comparison, literal/callback slots and independent/RTL regression cases remain in the versioned [card conformance fixture](../../../tests/fixtures/demo-control-isolation/cards-regressions.tsx). Report local and authenticated host results separately.
 
 ## Read-only metadata
 
@@ -232,7 +232,7 @@ Slot types exclude `dangerouslySetInnerHTML`, and runtime resolution removes raw
 
 No SPFx provider or new dependency is required. The control uses the existing shared React 17, Fluent UI 9 and Griffel peers, inherits the host theme/direction/renderer and registers no PnP features. Auto layout requires browser support for CSS container queries; explicit layouts work without a named container.
 
-The lazy Description List tab shows one document detail with five entries. Layout, width, data/compound API, order and content variations modify that same list; diagnostics inspect its refs and callbacks without adding a nested list. The heading and one outline configuration precede the undecorated subject. Nested container, pathological values and independent/RTL comparisons remain in the [versioned regression fixture](../../../tests/fixtures/demo-control-isolation/description-list-regressions.tsx). Browser runners exercise the product route and then all preserved conformance assertions.
+The source-owned DescriptionList scenario shows one document detail with five entries. Layout, six named-container widths, order and hidden states modify the actual list; diagnostics inspect its native refs, computed columns/term width and root/item events. Stable IDs preserve counter state through reordering within either API. Switching data/compound composition or removing data can remount children; explicit reset restores the local baseline. Nested-container, pathological-value and independent/RTL comparisons remain in the [versioned regression fixture](../../../tests/fixtures/demo-control-isolation/description-list-regressions.tsx). Browser runners exercise the emitted source product route and then all preserved conformance assertions.
 
 See [development checks](../development/verification.md#sample-and-component-checks) and [authenticated acceptance](../development/sharepoint-validation/INDEX.md#focus-input-and-accessibility). Authenticated SharePoint, Teams/iframe and screen-reader checks remain **NOT EXECUTED** until separately recorded. Static demo checks do not execute the rendered scenario or establish tenant behavior.
 
@@ -480,6 +480,14 @@ Static description strings/fragments keep existing inline Markdown, including ob
 
 `as` can only repeat the fixed tag. Native attributes, classes, refs and consumer style are supported; raw HTML and unsupported native keys are discarded. Callers own valid phrasing/noninteractive title and label content. Arbitrary JSX/callback subtrees are not sanitized. React 17 erased `ReactNode` types can bypass literal-object type restrictions; runtime guards still protect toolkit containers.
 
+## Explore source-owned state and disclosure scenarios
+
+The sample explorer exposes [SettingsGroup](../../api/controls/settings-group.md), [AccordionGroup](../../api/controls/accordion-group.md), [StateMessage](../../api/controls/state-message.md) and [Stage](../../api/controls/stage.md) as separate generated features. Their complete runnable examples live in the owning API JSDoc and use the existing Fluent theme and renderer; they do not require an SPFx provider or perform external persistence.
+
+“Preserve notification settings across group presentations” keeps email, alert choices and action counts while its local Type control switches the actual group. Changing explorer features instead mounts the selected scenario with its own baseline. “Control disclosure selection and retained content” independently exercises AccordionGroup's native callback values, controlled selection, disabled trigger and retained versus unmounted note.
+
+“Configure state artwork semantics and actions” demonstrates all artwork presets, custom/hidden visuals, Markdown shorthand versus opaque slot callbacks, semantic headings and explicit alert roles. “Edit a report with guarded Stage dismissal” keeps one real Form.Root inside each native portal. Dirty or pending saves refuse ordinary close requests. Its in-surface **Reset editor** command deliberately cancels/discards the local draft, closes the editor and waits for the real submission gate before restoring defaults; the next submission remains usable. The explorer's Reset command uses the same owned reset request, but native modal surfaces can make outside navigation unavailable while open. No simulated save writes to SharePoint.
+
 ## Stage presentation and migration
 
 ### StagePresentation, StageSize and StageDrawerPosition
@@ -518,7 +526,13 @@ With `unmountOnClose=true`, native presence/motion removes content on close. Wit
 
 <!-- toolkit:include symbol="RelativeTime" section="example" title="Basic usage" -->
 
-<!-- toolkit:include symbol="Pagination" section="example" -->
+<!-- toolkit:include symbol="Pagination" section="example" title="Request the next load-more batch" -->
+
+<!-- toolkit:include symbol="Pagination" section="scenario" title="Browse controlled rows" -->
+
+<!-- toolkit:include symbol="Pagination" section="scenario" title="Browse controlled rows with pending completion" -->
+
+<!-- toolkit:include symbol="Pagination" section="scenario" title="Show an empty controlled result" -->
 
 ### Choose the site-zone fallback
 
@@ -527,3 +541,13 @@ With `unmountOnClose=true`, native presence/motion removes content on close. Wit
 ### Own page state in the consumer
 
 <!-- toolkit:include symbol="PaginationProps" section="example" -->
+
+### Explore text, clocks and loading content
+
+The test web part's generated Controlli group exposes AutoSkeleton, RelativeTime and FormattedText scenarios from their owning API examples. Each mounts one live subject and retains configuration while diagnostics open. Reset restores the scenario baseline without replacing its controller.
+
+In AutoSkeleton, type a profile note before loading or changing animation, width, minimum size or ignore policy. Loading keeps the same content; native inert and browser geometry determine overlay and focus behavior. Empty content removes the actual profile and can remount it when restored. The mount count records real mounts across Reset rather than inventing a new lifetime.
+
+RelativeTime starts from explicit January/February 2026 instants with a UTC description. Compare fixed, live and frozen reference clocks, change the presentation without resampling a frozen instant, and select the invalid or callback fallback case to inspect its span separately from the time root. The one-minute command reads the clock only when activated.
+
+FormattedText keeps semantic tag, typography and Markdown independent. Its editable width accepts integer values from 160 to 640; invalid drafts retain the last valid preview and restore on blur. Mixed JSX uses the same subject, preserving the authored action while parsing owned strings. A positive maximum line count takes precedence over wrap and truncation. These generic React scenarios use the surrounding Fluent theme and Griffel renderer without requiring an SPFx provider.

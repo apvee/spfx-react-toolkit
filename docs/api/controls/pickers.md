@@ -39,7 +39,11 @@ import { ContentTypePicker } from '@apvee/spfx-react-toolkit/controls/pickers';
 ```tsx
 import * as React from 'react';
 import { ContentTypePicker } from '@apvee/spfx-react-toolkit';
-<ContentTypePicker label="Site content type" webUrl="https://tenant.sharepoint.com/sites/hr/sub" />
+
+<ContentTypePicker
+  label="Site content type"
+  webUrl="https://tenant.sharepoint.com/sites/hr/sub"
+/>;
 ```
 
 #### List catalog
@@ -80,7 +84,7 @@ A Fluent Field with Dropdown or TagPicker. Single and multiple selections both u
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/pickers/content-type-picker.tsx:42](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/content-type-picker.tsx#L42)
+[packages/spfx-react-toolkit/src/controls/pickers/content-type-picker.tsx:151](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/content-type-picker.tsx#L151)
 
 ## FieldPicker
 
@@ -106,10 +110,13 @@ import { FieldPicker } from '@apvee/spfx-react-toolkit/controls/pickers';
 
 ### Examples (2)
 
+#### Select writable list fields
+
 ```tsx
 import * as React from 'react';
 import { FieldPicker } from '@apvee/spfx-react-toolkit';
-<FieldPicker label="Campi" list="Projects" includeReadOnly={false} />
+
+<FieldPicker label="Campi" list="Projects" includeReadOnly={false} />;
 ```
 
 ### Signatures (2)
@@ -136,7 +143,7 @@ A native Fluent Field and picker; blank clearing emits an empty array.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/controls/pickers/field-picker.tsx:29](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/field-picker.tsx#L29)
+[packages/spfx-react-toolkit/src/controls/pickers/field-picker.tsx:121](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/field-picker.tsx#L121)
 
 ## ListItemPicker
 
@@ -162,10 +169,18 @@ import { ListItemPicker } from '@apvee/spfx-react-toolkit/controls/pickers';
 
 ### Examples (3)
 
+#### Select document items by file name
+
 ```tsx
 import * as React from 'react';
 import { ListItemPicker } from '@apvee/spfx-react-toolkit';
-<ListItemPicker label="Documenti" list="Documents" textField="FileLeafRef" presentation="tagPicker" />
+
+<ListItemPicker
+  label="Documenti"
+  list="Documents"
+  textField="FileLeafRef"
+  presentation="tagPicker"
+/>;
 ```
 
 ### Signatures (3)
@@ -192,7 +207,7 @@ A native Fluent picker with minimal JSON references; source fields are not persi
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/controls/pickers/list-item-picker.tsx:29](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/list-item-picker.tsx#L29)
+[packages/spfx-react-toolkit/src/controls/pickers/list-item-picker.tsx:128](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/list-item-picker.tsx#L128)
 
 ## ListPicker
 
@@ -218,10 +233,17 @@ import { ListPicker } from '@apvee/spfx-react-toolkit/controls/pickers';
 
 ### Examples (4)
 
+#### Select lists by base template
+
 ```tsx
 import * as React from 'react';
 import { ListPicker } from '@apvee/spfx-react-toolkit';
-<ListPicker label="Lista" baseTemplate={[100,101]} onOptionSelect={(_,data) => console.log(data.selectedValues)} />
+
+<ListPicker
+  label="Lista"
+  baseTemplate={[100, 101]}
+  onOptionSelect={(_, data) => console.log(data.selectedValues)}
+/>;
 ```
 
 ### Signatures (4)
@@ -248,7 +270,7 @@ Accessible Fluent Field and picker. No persistence or provisioning.
 
 ### Source (4)
 
-[packages/spfx-react-toolkit/src/controls/pickers/list-picker.tsx:29](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/list-picker.tsx#L29)
+[packages/spfx-react-toolkit/src/controls/pickers/list-picker.tsx:125](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/list-picker.tsx#L125)
 
 ## ContentTypePickerValue
 
@@ -5173,10 +5195,17 @@ import { PrincipalPicker } from '@apvee/spfx-react-toolkit/controls/pickers';
 
 ### Examples (59)
 
+#### Select recipients with explicit identity modes
+
 ```tsx
 import * as React from 'react';
 import { PrincipalPicker } from '@apvee/spfx-react-toolkit';
-<PrincipalPicker label="Destinatari" principalTypes={['user','microsoft365Group']} userIdentity={{mode:'both',ensureUser:false}} />
+
+<PrincipalPicker
+  label="Destinatari"
+  principalTypes={['user', 'microsoft365Group']}
+  userIdentity={{ mode: 'both', ensureUser: false }}
+/>;
 ```
 
 ### Signatures (16)
@@ -5203,7 +5232,7 @@ A native Fluent picker. ensureUser only runs on accepted user actions or explici
 
 ### Source (75)
 
-[packages/spfx-react-toolkit/src/controls/pickers/principal-picker.tsx:66](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/principal-picker.tsx#L66)
+[packages/spfx-react-toolkit/src/controls/pickers/principal-picker.tsx:177](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/principal-picker.tsx#L177)
 
 ## SitePicker
 
@@ -5233,7 +5262,8 @@ import { SitePicker } from '@apvee/spfx-react-toolkit/controls/pickers';
 ```tsx
 import * as React from 'react';
 import { SitePicker } from '@apvee/spfx-react-toolkit';
-<SitePicker label="Sito" mode="site" includeCurrentSite includeHubSite />
+
+<SitePicker label="Sito" mode="site" includeCurrentSite includeHubSite />;
 ```
 
 #### Compare contextual search and custom feedback
@@ -5275,7 +5305,7 @@ A native Fluent Field and site picker; changing display props retains its runtim
 
 ### Source (76)
 
-[packages/spfx-react-toolkit/src/controls/pickers/site-picker.tsx:47](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/site-picker.tsx#L47)
+[packages/spfx-react-toolkit/src/controls/pickers/site-picker.tsx:133](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/site-picker.tsx#L133)
 
 ## ViewPicker
 
@@ -5301,10 +5331,16 @@ import { ViewPicker } from '@apvee/spfx-react-toolkit/controls/pickers';
 
 ### Examples (61)
 
+#### Select a list view by GUID
+
 ```tsx
 import * as React from 'react';
 import { ViewPicker } from '@apvee/spfx-react-toolkit';
-<ViewPicker label="Vista" list={{kind:'id',id:'11111111-1111-4111-8111-111111111111'}} />
+
+<ViewPicker
+  label="Vista"
+  list={{ kind: 'id', id: '11111111-1111-4111-8111-111111111111' }}
+/>;
 ```
 
 ### Signatures (18)
@@ -5331,4 +5367,4 @@ A native Fluent Field and view picker; selection values always remain scoped arr
 
 ### Source (77)
 
-[packages/spfx-react-toolkit/src/controls/pickers/view-picker.tsx:29](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/view-picker.tsx#L29)
+[packages/spfx-react-toolkit/src/controls/pickers/view-picker.tsx:125](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pickers/view-picker.tsx#L125)

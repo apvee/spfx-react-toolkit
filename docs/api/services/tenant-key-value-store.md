@@ -486,4 +486,4 @@ Contract: see [SPFxTenantKeyValueStoreService.save](tenant-key-value-store.md#sp
 
 ### Source (8)
 
-[packages/spfx-react-toolkit/src/services/spfx-tenant-key-value-store.service.ts:143](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-tenant-key-value-store.service.ts#L143)
+[packages/spfx-react-toolkit/src/services/spfx-tenant-key-value-store.service.ts:227](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-tenant-key-value-store.service.ts#L227)

@@ -57,11 +57,20 @@ Invoke suite useField inside its owning Root or scope. Supply a truthful native/
 ```tsx
 import * as React from 'react';
 import { createForm } from '@apvee/spfx-react-toolkit/controls/form';
+
 const Order = createForm<{ reference: string }>();
 export function Editor(): React.ReactElement {
-  return <Order.Root defaultValues={{ reference: '' }} onSubmit={values => { console.log(values.reference); }}>
-    <Order.Input name="reference" /><Order.Submit>Save</Order.Submit>
-  </Order.Root>;
+  return (
+    <Order.Root
+      defaultValues={{ reference: '' }}
+      onSubmit={values => {
+        console.log(values.reference);
+      }}
+    >
+      <Order.Input name="reference" />
+      <Order.Submit>Save</Order.Submit>
+    </Order.Root>
+  );
 }
 ```
 
@@ -924,7 +933,7 @@ Contract: see [FormSuite.useForm](form.md#formsuite).
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/form/create-form.ts:154](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/form/create-form.ts#L154)
+[packages/spfx-react-toolkit/src/controls/form/create-form.ts:563](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/form/create-form.ts#L563)
 
 ## FormArrayComponent
 
@@ -10108,13 +10117,24 @@ import { Form } from '@apvee/spfx-react-toolkit/controls/form';
 
 ### Examples (69)
 
+#### Dynamic field editor
+
 ```tsx
 import * as React from 'react';
 import { Form } from '@apvee/spfx-react-toolkit/controls/form';
+
 export function Editor(): React.ReactElement {
-  return <Form.Root defaultValues={{ reference: '' }} onSubmit={values => { console.log(values.reference); }}>
-    <Form.Input name="reference" /><Form.Submit>Save</Form.Submit>
-  </Form.Root>;
+  return (
+    <Form.Root
+      defaultValues={{ reference: '' }}
+      onSubmit={values => {
+        console.log(values.reference);
+      }}
+    >
+      <Form.Input name="reference" />
+      <Form.Submit>Save</Form.Submit>
+    </Form.Root>
+  );
 }
 ```
 
@@ -10473,7 +10493,7 @@ Contract: see [FormSuite.useForm](form.md#formsuite).
 
 ### Source (109)
 
-[packages/spfx-react-toolkit/src/controls/form/form.tsx:285](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/form/form.tsx#L285)
+[packages/spfx-react-toolkit/src/controls/form/form.tsx:401](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/form/form.tsx#L401)
 
 ## CreateForm (type)
 

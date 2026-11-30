@@ -38,10 +38,18 @@ import { SPFxApplicationCustomizerProvider } from '@apvee/spfx-react-toolkit/cor
 ```tsx
 import * as React from 'react';
 import { BaseApplicationCustomizer } from '@microsoft/sp-application-base';
-import { SPFxApplicationCustomizerProvider, SPFxApplicationCustomizerProviderProps } from '@apvee/spfx-react-toolkit';
+import {
+  SPFxApplicationCustomizerProvider,
+  SPFxApplicationCustomizerProviderProps
+} from '@apvee/spfx-react-toolkit';
 
-function hostTree(instance: BaseApplicationCustomizer<{ title: string }>): React.ReactElement {
-  const props: SPFxApplicationCustomizerProviderProps<{ title: string }> = { instance, children: <span>Host content</span> };
+function hostTree(
+  instance: BaseApplicationCustomizer<{ title: string }>
+): React.ReactElement {
+  const props: SPFxApplicationCustomizerProviderProps<{ title: string }> = {
+    instance,
+    children: <span>Host content</span>
+  };
   return <SPFxApplicationCustomizerProvider {...props} />;
 }
 ```
@@ -143,7 +151,7 @@ Provider element establishing context after ServiceScope readiness.
 
 ### Source
 
-[packages/spfx-react-toolkit/src/core/provider-application-customizer.tsx:132](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/provider-application-customizer.tsx#L132)
+[packages/spfx-react-toolkit/src/core/provider-application-customizer.tsx:220](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/provider-application-customizer.tsx#L220)
 
 ## SPFxApplicationCustomizerProviderProps
 
@@ -234,10 +242,16 @@ import { SPFxFieldCustomizerProvider } from '@apvee/spfx-react-toolkit/core';
 ```tsx
 import * as React from 'react';
 import { BaseFieldCustomizer } from '@microsoft/sp-listview-extensibility';
-import { SPFxFieldCustomizerProvider, SPFxFieldCustomizerProviderProps } from '@apvee/spfx-react-toolkit';
+import {
+  SPFxFieldCustomizerProvider,
+  SPFxFieldCustomizerProviderProps
+} from '@apvee/spfx-react-toolkit';
 
 function hostTree(instance: BaseFieldCustomizer<{ title: string }>): React.ReactElement {
-  const props: SPFxFieldCustomizerProviderProps<{ title: string }> = { instance, children: <span>Host content</span> };
+  const props: SPFxFieldCustomizerProviderProps<{ title: string }> = {
+    instance,
+    children: <span>Host content</span>
+  };
   return <SPFxFieldCustomizerProvider {...props} />;
 }
 ```
@@ -310,7 +324,7 @@ Provider element establishing context after ServiceScope readiness.
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/core/provider-field-customizer.tsx:103](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/provider-field-customizer.tsx#L103)
+[packages/spfx-react-toolkit/src/core/provider-field-customizer.tsx:158](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/provider-field-customizer.tsx#L158)
 
 ## SPFxFieldCustomizerProviderProps
 
@@ -401,10 +415,18 @@ import { SPFxListViewCommandSetProvider } from '@apvee/spfx-react-toolkit/core';
 ```tsx
 import * as React from 'react';
 import { BaseListViewCommandSet } from '@microsoft/sp-listview-extensibility';
-import { SPFxListViewCommandSetProvider, SPFxListViewCommandSetProviderProps } from '@apvee/spfx-react-toolkit';
+import {
+  SPFxListViewCommandSetProvider,
+  SPFxListViewCommandSetProviderProps
+} from '@apvee/spfx-react-toolkit';
 
-function hostTree(instance: BaseListViewCommandSet<{ title: string }>): React.ReactElement {
-  const props: SPFxListViewCommandSetProviderProps<{ title: string }> = { instance, children: <span>Host content</span> };
+function hostTree(
+  instance: BaseListViewCommandSet<{ title: string }>
+): React.ReactElement {
+  const props: SPFxListViewCommandSetProviderProps<{ title: string }> = {
+    instance,
+    children: <span>Host content</span>
+  };
   return <SPFxListViewCommandSetProvider {...props} />;
 }
 ```
@@ -472,7 +494,7 @@ Provider element establishing context after ServiceScope readiness.
 
 ### Source (5)
 
-[packages/spfx-react-toolkit/src/core/provider-listview-commandset.tsx:98](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/provider-listview-commandset.tsx#L98)
+[packages/spfx-react-toolkit/src/core/provider-listview-commandset.tsx:155](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/provider-listview-commandset.tsx#L155)
 
 ## SPFxListViewCommandSetProviderProps
 
@@ -567,8 +589,13 @@ import * as React from 'react';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { SPFxWebPartProvider, SPFxWebPartProviderProps } from '@apvee/spfx-react-toolkit';
 
-function hostTree(instance: BaseClientSideWebPart<{ title: string }>): React.ReactElement {
-  const props: SPFxWebPartProviderProps<{ title: string }> = { instance, children: <span>Host content</span> };
+function hostTree(
+  instance: BaseClientSideWebPart<{ title: string }>
+): React.ReactElement {
+  const props: SPFxWebPartProviderProps<{ title: string }> = {
+    instance,
+    children: <span>Host content</span>
+  };
   return <SPFxWebPartProvider {...props} />;
 }
 ```
@@ -656,7 +683,7 @@ Provider element establishing context after ServiceScope readiness.
 
 ### Source (7)
 
-[packages/spfx-react-toolkit/src/core/provider-webpart.tsx:120](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/provider-webpart.tsx#L120)
+[packages/spfx-react-toolkit/src/core/provider-webpart.tsx:174](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/provider-webpart.tsx#L174)
 
 ## SPFxWebPartProviderProps
 

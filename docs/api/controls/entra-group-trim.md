@@ -38,13 +38,16 @@ import { EntraGroupTrim } from '@apvee/spfx-react-toolkit/controls/entra-group-t
 
 ### Examples
 
+#### Entra membership branches
+
 ```tsx
 import * as React from 'react';
 import { EntraGroupTrim } from '@apvee/spfx-react-toolkit';
+
 <EntraGroupTrim groups={[{ name: 'Engineering' }]} groupType="M365">
   Team content
   <EntraGroupTrim.Fallback>No membership</EntraGroupTrim.Fallback>
-</EntraGroupTrim>
+</EntraGroupTrim>;
 ```
 
 ### Signatures
@@ -164,7 +167,7 @@ Active children without a wrapper.
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx:138](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx#L138)
+[packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx:244](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx#L244)
 
 ## EntraGroupTrim.ErrorFallback
 
@@ -236,7 +239,7 @@ FunctionComponent<EntraGroupTrimBranchProps>
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx:180](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx#L180)
+[packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx:286](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx#L286)
 
 ## EntraGroupTrim.Fallback
 
@@ -308,7 +311,7 @@ FunctionComponent<EntraGroupTrimBranchProps>
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx:166](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx#L166)
+[packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx:272](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx#L272)
 
 ## EntraGroupTrim.Loading
 
@@ -380,7 +383,7 @@ FunctionComponent<EntraGroupTrimBranchProps>
 
 ### Source (4)
 
-[packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx:152](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx#L152)
+[packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx:258](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/entra-group-trim/entra-group-trim.tsx#L258)
 
 ## GroupTrim
 

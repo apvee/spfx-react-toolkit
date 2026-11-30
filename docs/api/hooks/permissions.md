@@ -405,14 +405,27 @@ import { useSPFxCrossSitePermissions } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (6)
 
+#### Read scoped item permissions
+
 ```tsx
 import * as React from 'react';
 import { useSPFxCrossSitePermissions } from '@apvee/spfx-react-toolkit';
 import { SPPermission } from '@microsoft/sp-page-context';
 
 function ItemPermissionStatus() {
-  const info = useSPFxCrossSitePermissions({ scope: 'item', listTitle: 'Tasks', itemId: 42 });
-  return <span>{info.error?.message ?? (info.isLoading ? 'Loading' : String(info.hasPermission(SPPermission.editListItems)))}</span>;
+  const info = useSPFxCrossSitePermissions({
+    scope: 'item',
+    listTitle: 'Tasks',
+    itemId: 42
+  });
+  return (
+    <span>
+      {info.error?.message ??
+        (info.isLoading
+          ? 'Loading'
+          : String(info.hasPermission(SPPermission.editListItems)))}
+    </span>
+  );
 }
 ```
 
@@ -466,6 +479,8 @@ Compatible site/web/list sets, checks and loading/error state.
 - When called outside an SPFx provider.
 
 #### Examples (7)
+
+#### Read legacy metadata
 
 ```tsx
 import * as React from 'react';
@@ -531,7 +546,7 @@ Contract: see [SPFxCrossSitePermissionsInfo.hasWebPermission](permissions.md#spf
 
 ### Source (8)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxCrossSitePermissions.ts:174](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxCrossSitePermissions.ts#L174)
+[packages/spfx-react-toolkit/src/hooks/useSPFxCrossSitePermissions.ts:356](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxCrossSitePermissions.ts#L356)
 
 ## SPFxPermissionsInfo
 
@@ -764,6 +779,8 @@ import { useSPFxPermissions } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (9)
 
+#### Read Permissions metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxPermissions } from '@apvee/spfx-react-toolkit';
@@ -772,7 +789,9 @@ import { SPPermission } from '@microsoft/sp-page-context';
 
 function PermissionStatus() {
   const { hasWebPermission } = useSPFxPermissions();
-  return <span>{hasWebPermission(SPPermission.addListItems) ? 'Can add' : 'Read only'}</span>;
+  return (
+    <span>{hasWebPermission(SPPermission.addListItems) ? 'Can add' : 'Read only'}</span>
+  );
 }
 ```
 
@@ -823,7 +842,7 @@ Contract: see [SPFxPermissionsInfo.hasWebPermission](permissions.md#spfxpermissi
 
 ### Source (13)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPermissions.ts:85](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPermissions.ts#L85)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPermissions.ts:114](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPermissions.ts#L114)
 
 ## PermissionListSelector
 

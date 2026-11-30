@@ -50,7 +50,7 @@ type SearchQueryBuilderFn = (builder: ISearchBuilder) => ISearchBuilder;
  * Standard SharePoint Search Verticals (Result Sources).
  * Use these SourceIds to filter search results by content type.
  *
- * @example
+ * @example Search People with an explicit builder
  * ```tsx
  * import * as React from 'react';
  * import { useSPFxPnPSearch } from '@apvee/spfx-react-toolkit';
@@ -64,20 +64,139 @@ type SearchQueryBuilderFn = (builder: ISearchBuilder) => ISearchBuilder;
  *   const findPeople = async () => {
  *     setFailure(undefined);
  *     try {
- *       setPeople(await search(builder => builder.text('john').sourceId(SearchVerticals.People)));
+ *       setPeople(
+ *         await search(builder => builder.text('john').sourceId(SearchVerticals.People))
+ *       );
  *     } catch (failure) {
  *       setFailure(failure instanceof Error ? failure.message : String(failure));
  *     }
  *   };
- *   return <>
- *     <button disabled={loading} onClick={() => void findPeople()}>Find people</button>
- *     {(failure ?? error?.message) && <span role="alert">{failure ?? error?.message}</span>}
- *     <pre>{JSON.stringify(people)}</pre>
- *   </>;
+ *   return (
+ *     <>
+ *       <button disabled={loading} onClick={() => void findPeople()}>
+ *         Find people
+ *       </button>
+ *       {(failure ?? error?.message) && (
+ *         <span role="alert">{failure ?? error?.message}</span>
+ *       )}
+ *       <pre>{JSON.stringify(people)}</pre>
+ *     </>
+ *   );
  * }
  * ```
  *
  * @useWhen a builder needs one of the listed SharePoint result-source identifiers.
+ *
+ * @scenario Search selected verticals with builder paging
+ * ```tsx
+ * import * as React from 'react';
+ * import { Button, Link, makeStyles } from '@fluentui/react-components';
+ * import { useSPFxPnPContext, useSPFxPnPSearch, SearchVerticals } from '@apvee/spfx-react-toolkit';
+ *
+ * type DemoRegions = { controls?: React.ReactNode; commands?: React.ReactNode; status?: React.ReactNode; diagnostics?: React.ReactNode; children?: React.ReactNode };
+ * type Item = { Title?: string; Path?: string; Author?: string; LastModifiedTime?: string };
+ * type Outcome = { token: object; phase: 'pending' | 'success' } | { token: object; request: number; phase: 'error'; message: string };
+ * const choices = { All: SearchVerticals.All, Documents: SearchVerticals.Documents, Pages: SearchVerticals.Pages, People: SearchVerticals.People, Videos: SearchVerticals.Videos } as const;
+ * const useStyles = makeStyles({ controls: { display: 'flex', flexWrap: 'wrap', gap: '8px' }, results: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0, maxWidth: '100%', gap: '12px', overflowWrap: 'anywhere', '& > article': { minWidth: 0, maxWidth: '100%' } } });
+ *
+ * export function Demo({ render, resetRevision = 0 }: { render?: (regions: DemoRegions) => React.ReactElement; resetRevision?: number } = {}): React.ReactElement {
+ *   const classes = useStyles();
+ *   const context = useSPFxPnPContext();
+ *   const [vertical, setVertical] = React.useState<keyof typeof choices>('All');
+ *   const info = useSPFxPnPSearch<Item>({ pageSize: 5, selectProperties: ['Title', 'Path', 'Author', 'LastModifiedTime', 'FileType'] }, context);
+ *   // Only stable operation/client identities own this session, never the changing info object.
+ *   const values: readonly unknown[] = [info.search, info.loadMore, context.sp, resetRevision];
+ *   const boundary = React.useRef({ values, token: {}, version: 0, page: 0 });
+ *   if (!values.every((value, index) => boundary.current.values[index] === value)) boundary.current = { values, token: {}, version: 0, page: 0 };
+ *   const session = boundary.current;
+ *   const token = session.token;
+ *   const version = session.version;
+ *   const pageVersion = session.page;
+ *   const mounted = React.useRef(false);
+ *   const sequence = React.useRef(0);
+ *   const dispatch = React.useRef<{ token: object; request: number; version: number }>();
+ *   const [outcome, setOutcome] = React.useState<Outcome>();
+ *   const [published, setPublished] = React.useState<{ token: object; version: number }>();
+ *   const current = (): boolean => mounted.current && boundary.current === session && session.version === version;
+ *   const visible = current() && outcome?.token === token ? outcome : undefined;
+ *   const showResults = current() && published?.token === token && published.version === version;
+ *   React.useLayoutEffect(() => { mounted.current = true; return () => { mounted.current = false; sequence.current++; }; }, []);
+ *   const revision = React.useRef(resetRevision);
+ *   React.useLayoutEffect(() => {
+ *     if (revision.current === resetRevision) return;
+ *     revision.current = resetRevision;
+ *     sequence.current++;
+ *     setOutcome(undefined);
+ *     setPublished(undefined);
+ *     setVertical('All');
+ *   }, [resetRevision]);
+ *   const invalidate = (): void => {
+ *     session.version++;
+ *     session.page++;
+ *     sequence.current++;
+ *     setOutcome(undefined);
+ *     setPublished(undefined);
+ *   };
+ *   const choose = (next: keyof typeof choices): void => {
+ *     if (!current() || next === vertical) return;
+ *     invalidate();
+ *     setVertical(next);
+ *   };
+ *   const run = async (query: string, append = false): Promise<void> => {
+ *     if (!current() || !context.isInitialized || !query.trim() || (dispatch.current?.token === token && dispatch.current.version === version)) return;
+ *     if (append && (!showResults || !info.hasMore || session.page !== pageVersion)) return;
+ *     const request = ++sequence.current;
+ *     const owns = (): boolean => current() && sequence.current === request;
+ *     dispatch.current = { token, request, version };
+ *     session.page++;
+ *     setOutcome({ token, phase: 'pending' });
+ *     if (!append) setPublished(undefined);
+ *     try {
+ *       if (append) await info.loadMore();
+ *       else await info.search(builder => {
+ *         const configured = builder.text(query).sortList({ Property: 'LastModifiedTime', Direction: 1 });
+ *         const sourceId = choices[vertical];
+ *         return sourceId === undefined ? configured : configured.sourceId(sourceId);
+ *       });
+ *       if (owns()) {
+ *         setPublished({ token, version });
+ *         setOutcome({ token, phase: 'success' });
+ *       }
+ *     } catch (error) {
+ *       if (owns()) setOutcome({ token, request, phase: 'error', message: error instanceof Error ? error.message : String(error) });
+ *     } finally {
+ *       if (owns() && dispatch.current?.token === token && dispatch.current.request === request) dispatch.current = undefined;
+ *     }
+ *   };
+ *   const dismiss = (): void => {
+ *     if (!current() || visible?.phase !== 'error' || visible.request !== sequence.current) return;
+ *     info.clearError();
+ *     setOutcome(undefined);
+ *   };
+ *   const pending = visible?.phase === 'pending';
+ *   const regions: DemoRegions = {
+ *     controls: <div className={classes.controls}>{(Object.keys(choices) as Array<keyof typeof choices>).map(value => <Button key={value} appearance={vertical === value ? 'primary' : 'secondary'} onClick={() => choose(value)}>{value}</Button>)}</div>,
+ *     commands: <><Button disabled={!context.isInitialized || pending} onClick={() => run('*')}>Search All</Button><Button disabled={!context.isInitialized || pending} onClick={() => run('filetype:docx OR filetype:pdf')}>Search Documents</Button></>,
+ *     status: <>
+ *       {context.error && <p role="alert">Client initialization error: {context.error.message}</p>}
+ *       {visible?.phase === 'error' && <div role="alert">{visible.message} <Button onClick={dismiss}>Dismiss</Button></div>}
+ *       <p role="status">{pending ? 'Loading...' : showResults ? 'Search complete.' : 'Run the selected search.'}</p>
+ *     </>,
+ *     children: showResults ? <>
+ *       <p>Found {info.totalResults} result{info.totalResults === 1 ? '' : 's'} in &quot;{vertical}&quot;</p>
+ *       <div className={classes.results}>{info.results.map(result => <article key={result.id}>
+ *         <h3>{result.data.Title || '(No Title)'}</h3>
+ *         <p>{result.data.Author} - {result.data.LastModifiedTime ? new Date(result.data.LastModifiedTime).toLocaleDateString() : 'N/A'}</p>
+ *         {result.data.Path?.trim() ? <Link href={result.data.Path} target="_blank" rel="noopener noreferrer">{result.data.Path}</Link> : undefined}
+ *       </article>)}</div>
+ *       {info.hasMore && <Button disabled={pending} onClick={() => run('*', true)}>{pending ? 'Loading...' : 'Load More'}</Button>}
+ *     </> : undefined,
+ *     diagnostics: <p>Builder API with five vertical choices, LastModifiedTime sort and five-row paging. Mount below the matching SPFx provider. Select a vertical, then explicitly search. Paging retains the executed builder/source. Selection and reset hide obsolete work without canceling dispatched requests. Server permissions and indexing determine results; Sites and Conversations are not exercised here.</p>,
+ *   };
+ *   return render ? render(regions) : <>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</>;
+ * }
+ * export const demo = { host: 'webPart', kind: 'read', contentPlacement: 'configuration', observe: 'Choose a vertical, explicitly run Search All or Search Documents, and load additional results from that same source; selection and reset send no query and hide obsolete work.' };
+ * ```
  */
 export const SearchVerticals = {
   /**
@@ -520,7 +639,10 @@ export interface SPFxPnPSearchInfo<T = Record<string, string>> {
  * import { useSPFxPnPSearch } from '@apvee/spfx-react-toolkit';
  *
  * function SearchDocuments() {
- *   const search = useSPFxPnPSearch<{ Title: string }>({ pageSize: 25, refiners: 'FileType' });
+ *   const search = useSPFxPnPSearch<{ Title: string }>({
+ *     pageSize: 25,
+ *     refiners: 'FileType'
+ *   });
  *   const [documents, setDocuments] = React.useState<unknown>();
  *   const [failure, setFailure] = React.useState<string>();
  *   const findDocuments = async () => {
@@ -531,11 +653,17 @@ export interface SPFxPnPSearchInfo<T = Record<string, string>> {
  *       setFailure(failure instanceof Error ? failure.message : String(failure));
  *     }
  *   };
- *   return <>
- *     <button disabled={search.loading} onClick={() => void findDocuments()}>Search</button>
- *     {(failure ?? search.error?.message) && <span role="alert">{failure ?? search.error?.message}</span>}
- *     <pre>{JSON.stringify(documents)}</pre>
- *   </>;
+ *   return (
+ *     <>
+ *       <button disabled={search.loading} onClick={() => void findDocuments()}>
+ *         Search
+ *       </button>
+ *       {(failure ?? search.error?.message) && (
+ *         <span role="alert">{failure ?? search.error?.message}</span>
+ *       )}
+ *       <pre>{JSON.stringify(documents)}</pre>
+ *     </>
+ *   );
  * }
  * ```
  *
@@ -556,6 +684,292 @@ export interface SPFxPnPSearchInfo<T = Record<string, string>> {
  *     <ul>{state.results.map(result => <li key={result.id}>{result.data.Title}</li>)}</ul>
  *   </div>;
  * }
+ * ```
+ *
+ * @scenario Search SharePoint text with explicit execution
+ * ```tsx
+ * import * as React from 'react';
+ * import { Button, Input, Link, makeStyles } from '@fluentui/react-components';
+ * import { useSPFxPnPContext, useSPFxPnPSearch } from '@apvee/spfx-react-toolkit';
+ *
+ * type DemoRegions = { controls?: React.ReactNode; commands?: React.ReactNode; status?: React.ReactNode; diagnostics?: React.ReactNode; children?: React.ReactNode };
+ * type Item = { Title?: string; Path?: string; FileType?: string };
+ * type Outcome = { token: object; phase: 'pending' | 'success' } | { token: object; request: number; phase: 'error'; message: string };
+ * const useStyles = makeStyles({ results: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0, maxWidth: '100%', gap: '12px', overflowWrap: 'anywhere', '& > article': { minWidth: 0, maxWidth: '100%' } } });
+ *
+ * export function Demo({ render, resetRevision = 0 }: { render?: (regions: DemoRegions) => React.ReactElement; resetRevision?: number } = {}): React.ReactElement {
+ *   const classes = useStyles();
+ *   const context = useSPFxPnPContext();
+ *   const [text, setText] = React.useState('');
+ *   const info = useSPFxPnPSearch<Item>({ pageSize: 10 }, context);
+ *   // Only stable operation/client identities own this session, never the changing info object.
+ *   const values: readonly unknown[] = [info.search, context.sp, resetRevision];
+ *   const boundary = React.useRef({ values, token: {}, version: 0 });
+ *   if (!values.every((value, index) => boundary.current.values[index] === value)) boundary.current = { values, token: {}, version: 0 };
+ *   const session = boundary.current;
+ *   const token = session.token;
+ *   const version = session.version;
+ *   const mounted = React.useRef(false);
+ *   const sequence = React.useRef(0);
+ *   const dispatch = React.useRef<{ token: object; request: number; version: number }>();
+ *   const [outcome, setOutcome] = React.useState<Outcome>();
+ *   const [published, setPublished] = React.useState<{ token: object; version: number }>();
+ *   const current = (): boolean => mounted.current && boundary.current === session && session.version === version;
+ *   const visible = current() && outcome?.token === token ? outcome : undefined;
+ *   const showResults = current() && published?.token === token && published.version === version;
+ *   React.useLayoutEffect(() => { mounted.current = true; return () => { mounted.current = false; sequence.current++; }; }, []);
+ *   const revision = React.useRef(resetRevision);
+ *   React.useLayoutEffect(() => {
+ *     if (revision.current === resetRevision) return;
+ *     revision.current = resetRevision;
+ *     sequence.current++;
+ *     setOutcome(undefined);
+ *     setPublished(undefined);
+ *     setText('');
+ *   }, [resetRevision]);
+ *   const invalidate = (): void => {
+ *     session.version++;
+ *     sequence.current++;
+ *     setOutcome(undefined);
+ *     setPublished(undefined);
+ *   };
+ *   const edit = (next: string): void => {
+ *     if (!current() || next === text) return;
+ *     invalidate();
+ *     setText(next);
+ *   };
+ *   const run = async (query: string): Promise<void> => {
+ *     if (!current() || !context.isInitialized || !query.trim() || (dispatch.current?.token === token && dispatch.current.version === version)) return;
+ *     const request = ++sequence.current;
+ *     const owns = (): boolean => current() && sequence.current === request;
+ *     dispatch.current = { token, request, version };
+ *     setOutcome({ token, phase: 'pending' });
+ *     setPublished(undefined);
+ *     try {
+ *       await info.search(query);
+ *       if (owns()) {
+ *         setPublished({ token, version });
+ *         setOutcome({ token, phase: 'success' });
+ *       }
+ *     } catch (error) {
+ *       if (owns()) setOutcome({ token, request, phase: 'error', message: error instanceof Error ? error.message : String(error) });
+ *     } finally {
+ *       if (owns() && dispatch.current?.token === token && dispatch.current.request === request) dispatch.current = undefined;
+ *     }
+ *   };
+ *   const dismiss = (): void => {
+ *     if (!current() || visible?.phase !== 'error' || visible.request !== sequence.current) return;
+ *     info.clearError();
+ *     setOutcome(undefined);
+ *   };
+ *   const pending = visible?.phase === 'pending';
+ *   const regions: DemoRegions = {
+ *     controls: <Input aria-label="Search SharePoint..." placeholder="Search SharePoint..." value={text} onChange={(_, data) => edit(data.value)} onKeyDown={event => { if (event.key === 'Enter') return run(text); return undefined; }} />,
+ *     commands: <Button disabled={!context.isInitialized || !text.trim() || pending} onClick={() => run(text)}>Search</Button>,
+ *     status: <>
+ *       {context.error && <p role="alert">Client initialization error: {context.error.message}</p>}
+ *       {visible?.phase === 'error' && <div role="alert">{visible.message} <Button onClick={dismiss}>Dismiss</Button></div>}
+ *       <p role="status">{pending ? 'Loading...' : showResults ? 'Search complete.' : 'Run the selected search.'}</p>
+ *     </>,
+ *     children: showResults ? <>
+ *       <p>Found {info.totalResults} result{info.totalResults === 1 ? '' : 's'}</p>
+ *       <div className={classes.results}>{info.results.map(result => <article key={result.id}>
+ *         <h3>{result.data.Title || '(No Title)'}</h3>
+ *         {result.data.Path?.trim() ? <Link href={result.data.Path} target="_blank" rel="noopener noreferrer">{result.data.Path}</Link> : undefined}
+ *         {result.data.FileType && <p>Type: {result.data.FileType}</p>}
+ *       </article>)}</div>
+ *       {info.totalResults === 0 && <p>No results found. Try a different query.</p>}
+ *     </> : undefined,
+ *     diagnostics: <p>Simple text search. Try: document, report, ContentType:Document. Mount below the matching SPFx provider. Only Search or Enter sends nonempty text; the original nonempty KQL is preserved. Editing/reset hides obsolete work without canceling dispatched requests. Server permissions and indexing determine results.</p>,
+ *   };
+ *   return render ? render(regions) : <>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</>;
+ * }
+ * export const demo = { host: 'webPart', kind: 'read', contentPlacement: 'configuration', observe: 'Search or Enter runs the current nonempty text, shows its results or dismissible error, and reset or draft changes hide obsolete work without sending another query.' };
+ * ```
+ *
+ * @scenario Filter search results with native refiner tokens
+ * ```tsx
+ * import * as React from 'react';
+ * import { Button, Field, Label, Link, Select, makeStyles } from '@fluentui/react-components';
+ * import { useSPFxPnPContext, useSPFxPnPSearch } from '@apvee/spfx-react-toolkit';
+ *
+ * type DemoRegions = { controls?: React.ReactNode; commands?: React.ReactNode; status?: React.ReactNode; diagnostics?: React.ReactNode; children?: React.ReactNode };
+ * type Item = { Title?: string; Path?: string; FileType?: string; Author?: string };
+ * type Outcome = { token: object; phase: 'pending' | 'success' } | { token: object; request: number; phase: 'error'; message: string };
+ * const useStyles = makeStyles({ results: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0, maxWidth: '100%', gap: '12px', overflowWrap: 'anywhere', '& > article': { minWidth: 0, maxWidth: '100%' } }, facets: { display: 'grid', gap: '8px' } });
+ *
+ * export function Demo({ render, resetRevision = 0 }: { render?: (regions: DemoRegions) => React.ReactElement; resetRevision?: number } = {}): React.ReactElement {
+ *   const classes = useStyles();
+ *   const context = useSPFxPnPContext();
+ *   const [operator, setOperator] = React.useState<'or' | 'and'>('or');
+ *   const info = useSPFxPnPSearch<Item>({ pageSize: 10, selectProperties: ['Title', 'Path', 'FileType', 'Author'], refiners: 'FileType,DisplayAuthor,Size,Write', refinerOperator: operator }, context);
+ *   // Results/loading change on every operation; only stable methods/client/options own the boundary.
+ *   const values: readonly unknown[] = [info.search, info.applyRefiner, context.sp, operator, resetRevision];
+ *   const boundary = React.useRef({ values, token: {}, version: 0 });
+ *   if (!values.every((value, index) => boundary.current.values[index] === value)) boundary.current = { values, token: {}, version: 0 };
+ *   const session = boundary.current;
+ *   const token = session.token;
+ *   const version = session.version;
+ *   const mounted = React.useRef(false);
+ *   const sequence = React.useRef(0);
+ *   const dispatch = React.useRef<{ token: object; request: number; version: number }>();
+ *   const [outcome, setOutcome] = React.useState<Outcome>();
+ *   const [published, setPublished] = React.useState<{ token: object; version: number; request: number }>();
+ *   const current = (): boolean => mounted.current && boundary.current === session && session.version === version;
+ *   const visible = current() && outcome?.token === token ? outcome : undefined;
+ *   const showResults = current() && published?.token === token && published.version === version;
+ *   React.useLayoutEffect(() => { mounted.current = true; return () => { mounted.current = false; sequence.current++; }; }, []);
+ *   const revision = React.useRef(resetRevision);
+ *   React.useLayoutEffect(() => {
+ *     if (revision.current === resetRevision) return;
+ *     revision.current = resetRevision;
+ *     sequence.current++;
+ *     setOutcome(undefined);
+ *     setPublished(undefined);
+ *     setOperator('or');
+ *   }, [resetRevision]);
+ *   const chooseOperator = (next: 'or' | 'and'): void => {
+ *     if (!current() || next === operator) return;
+ *     session.version++;
+ *     sequence.current++;
+ *     setOutcome(undefined);
+ *     setPublished(undefined);
+ *     setOperator(next);
+ *   };
+ *   const run = async (facet?: { name: string; token: string }): Promise<void> => {
+ *     if (!current() || !context.isInitialized || (dispatch.current?.token === token && dispatch.current.version === version)) return;
+ *     if (facet && (!facet.token || !showResults || published?.request !== sequence.current)) return;
+ *     const request = ++sequence.current;
+ *     const owns = (): boolean => current() && sequence.current === request;
+ *     dispatch.current = { token, request, version };
+ *     setOutcome({ token, phase: 'pending' });
+ *     setPublished(undefined);
+ *     try {
+ *       // applyRefiner returns Promise<void>; display the real hook state only after current completion.
+ *       if (facet) await info.applyRefiner(facet.name, facet.token);
+ *       else await info.search('*');
+ *       if (owns()) {
+ *         setPublished({ token, version, request });
+ *         setOutcome({ token, phase: 'success' });
+ *       }
+ *     } catch (error) {
+ *       if (owns()) setOutcome({ token, request, phase: 'error', message: error instanceof Error ? error.message : String(error) });
+ *     } finally {
+ *       if (owns() && dispatch.current?.token === token && dispatch.current.request === request) dispatch.current = undefined;
+ *     }
+ *   };
+ *   const dismiss = (): void => {
+ *     if (!current() || visible?.phase !== 'error' || visible.request !== sequence.current) return;
+ *     info.clearError();
+ *     setOutcome(undefined);
+ *   };
+ *   const pending = visible?.phase === 'pending';
+ *   const regions: DemoRegions = {
+ *     controls: <><Field label="Match values within each facet"><Select aria-label="Match values within each facet" value={operator} onChange={event => chooseOperator(event.target.value === 'or' ? 'or' : 'and')}><option value="or">Any selected value (OR)</option><option value="and">All selected values (AND)</option></Select></Field><Label>Different facets combine with AND. Changing this choice resets the search.</Label></>,
+ *     commands: <Button disabled={!context.isInitialized || pending} onClick={() => run()}>Search All Content</Button>,
+ *     status: <>{context.error && <p role="alert">Client initialization error: {context.error.message}</p>}{visible?.phase === 'error' && <div role="alert">{visible.message} <Button onClick={dismiss}>Dismiss</Button></div>}<p role="status">{pending ? 'Loading...' : showResults ? 'Search complete.' : 'Click "Search All Content" to see results.'}</p></>,
+ *     children: showResults ? <><p>Found {info.totalResults} results</p><div className={classes.facets}>{info.refiners.map(refiner => <section key={refiner.name}><h3>{refiner.name}</h3>{refiner.entries.slice(0, 5).map((entry, index) => <Button key={JSON.stringify([refiner.name, entry.token, entry.value, index])} disabled={pending || !entry.token} onClick={() => run({ name: refiner.name, token: entry.token })}>{`${entry.value} (${entry.count})`}</Button>)}</section>)}</div><div className={classes.results}>{info.results.map(result => <article key={result.id}><h3>{result.data.Title || '(No Title)'}</h3><p>{result.data.FileType} | {result.data.Author}</p>{result.data.Path?.trim() ? <Link href={result.data.Path} target="_blank" rel="noopener noreferrer">{result.data.Path}</Link> : undefined}</article>)}</div>{info.totalResults === 0 && <p>No results found. Try a different query.</p>}</> : undefined,
+ *     diagnostics: <p>Faceted search with FileType, DisplayAuthor, Size and Write refiners. Click to filter/toggle. Mount below the matching SPFx provider with Fluent and Griffel peers. Native tokens, including ranges, are passed unchanged. Search clears filters; changing OR/AND or resetting only hides obsolete work. Dispatched requests may still settle. Server permissions and indexing determine results.</p>,
+ *   };
+ *   return render ? render(regions) : <>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</>;
+ * }
+ * export const demo = { host: 'webPart', kind: 'read', contentPlacement: 'configuration', observe: 'Run Search All Content, toggle native refiner tokens, and change OR or AND to reset the view without sending a query.' };
+ * ```
+ *
+ * @scenario Request debounced suggestions after explicit start
+ * ```tsx
+ * import * as React from 'react';
+ * import { Button, Field, Input, makeStyles } from '@fluentui/react-components';
+ * import { useSPFxPnPContext, useSPFxPnPSearch } from '@apvee/spfx-react-toolkit';
+ *
+ * type DemoRegions = { controls?: React.ReactNode; commands?: React.ReactNode; status?: React.ReactNode; diagnostics?: React.ReactNode; children?: React.ReactNode };
+ * type Outcome = { token: object; version: number; phase: 'pending' } | { token: object; version: number; phase: 'ready'; suggestions: string[] } | { token: object; version: number; phase: 'error'; message: string };
+ * const useStyles = makeStyles({ suggestions: { display: 'grid', gap: '8px' } });
+ *
+ * export function Demo({ render, resetRevision = 0 }: { render?: (regions: DemoRegions) => React.ReactElement; resetRevision?: number } = {}): React.ReactElement {
+ *   const classes = useStyles();
+ *   const context = useSPFxPnPContext();
+ *   const { suggest } = useSPFxPnPSearch(undefined, context);
+ *   const [draft, setDraft] = React.useState({ raw: '', armed: false });
+ *   const [outcome, setOutcome] = React.useState<Outcome>();
+ *   const values: readonly unknown[] = [suggest, context.sp, resetRevision];
+ *   const boundary = React.useRef({ values, token: {}, version: 0, raw: '', armed: false });
+ *   if (!values.every((value, index) => boundary.current.values[index] === value)) boundary.current = { values, token: {}, version: 0, raw: draft.raw, armed: false };
+ *   const session = boundary.current;
+ *   const token = session.token;
+ *   const version = session.version;
+ *   const mounted = React.useRef(false);
+ *   const timer = React.useRef<ReturnType<typeof setTimeout>>();
+ *   const current = (): boolean => mounted.current && boundary.current === session && session.version === version;
+ *   const cancelTimer = (): void => { if (timer.current !== undefined) { clearTimeout(timer.current); timer.current = undefined; } };
+ *   React.useLayoutEffect(() => { mounted.current = true; return () => { mounted.current = false; session.armed = false; session.version++; cancelTimer(); }; }, []);
+ *   const revision = React.useRef(resetRevision);
+ *   React.useLayoutEffect(() => {
+ *     cancelTimer();
+ *     if (revision.current !== resetRevision) { revision.current = resetRevision; session.raw = ''; }
+ *     session.armed = false;
+ *     setDraft({ raw: session.raw, armed: false });
+ *     setOutcome(undefined);
+ *   }, [suggest, context.sp, resetRevision]);
+ *   const retire = (): number => { session.version++; cancelTimer(); setOutcome(undefined); return session.version; };
+ *   const schedule = (acceptedVersion: number): void => {
+ *     if (!session.armed || session.raw.length < 2) return;
+ *     const raw = session.raw;
+ *     const method = suggest;
+ *     const owns = (): boolean => mounted.current && boundary.current === session && session.version === acceptedVersion && session.armed && session.raw === raw && boundary.current.values[0] === method;
+ *     setOutcome({ token, version: acceptedVersion, phase: 'pending' });
+ *     timer.current = setTimeout(() => {
+ *       if (!owns()) return;
+ *       timer.current = undefined;
+ *       const request = async (): Promise<void> => {
+ *         try {
+ *           const suggestions = await method(raw);
+ *           if (owns()) setOutcome({ token, version: acceptedVersion, phase: 'ready', suggestions });
+ *         } catch (error) {
+ *           if (owns()) setOutcome({ token, version: acceptedVersion, phase: 'error', message: error instanceof Error && error.message ? error.message : 'The suggestion request failed.' });
+ *         }
+ *       };
+ *       return request();
+ *     }, 300);
+ *   };
+ *   const edit = (raw: string): void => {
+ *     if (!current() || raw === session.raw) return;
+ *     // Accept raw text and revoke old work before publishing React state, including A -> B -> A.
+ *     session.raw = raw;
+ *     const acceptedVersion = retire();
+ *     setDraft({ raw, armed: session.armed });
+ *     schedule(acceptedVersion);
+ *   };
+ *   const start = (): void => {
+ *     if (!current() || session.armed || !context.isInitialized) return;
+ *     const acceptedVersion = retire();
+ *     session.armed = true;
+ *     setDraft({ raw: session.raw, armed: true });
+ *     schedule(acceptedVersion);
+ *   };
+ *   const stop = (): void => {
+ *     if (!current()) return;
+ *     retire();
+ *     session.armed = false;
+ *     setDraft({ raw: session.raw, armed: false });
+ *   };
+ *   const visible = current() && outcome?.token === token && outcome.version === version ? outcome : undefined;
+ *   const select = (suggestion: string): void => {
+ *     if (!current() || visible?.phase !== 'ready' || !visible.suggestions.includes(suggestion)) return;
+ *     retire();
+ *     session.raw = suggestion;
+ *     setDraft({ raw: suggestion, armed: session.armed });
+ *   };
+ *   const regions: DemoRegions = {
+ *     controls: <Field label="Search with Autocomplete"><Input aria-label="Search with Autocomplete" placeholder="Type at least 2 characters..." value={draft.raw} onChange={(_, data) => edit(data.value)} /></Field>,
+ *     commands: <><Button disabled={!context.isInitialized} onClick={start}>Start suggestions</Button><Button onClick={stop}>Stop suggestions</Button></>,
+ *     status: <>{context.error && <p role="alert">Client initialization error: {context.error.message}</p>}{visible?.phase === 'pending' && <p role="status">Loading suggestions...</p>}{visible?.phase === 'error' && <div role="alert">Could not load suggestions. {visible.message} Edit the search text to try again.</div>}{!visible && <p role="status">{draft.armed ? 'Edit the search text for suggestions.' : 'Start suggestions to enable autocomplete.'}</p>}</>,
+ *     children: visible?.phase === 'ready' ? visible.suggestions.length > 0 ? <div className={classes.suggestions}>{visible.suggestions.map((suggestion, index) => <Button key={JSON.stringify([suggestion, index])} onClick={() => select(suggestion)}>{suggestion}</Button>)}</div> : <p>No suggestions available for this text. SharePoint query suggestions depend on search history and tenant configuration. Indexed documents alone do not guarantee suggestions.</p> : undefined,
+ *     diagnostics: <p>Mount below the matching SPFx provider with Fluent and Griffel peers. Start explicitly arms 300 ms suggestions for raw text of at least two characters. Stop retains the draft; reset empties it. Selection changes text without another request. Only local timers are canceled: dispatched requests may still settle. SharePoint permissions, query history and tenant configuration determine suggestions.</p>,
+ *   };
+ *   return render ? render(regions) : <>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</>;
+ * }
+ * export const demo = { host: 'webPart', kind: 'read', contentPlacement: 'configuration', observe: 'Start suggestions to debounce edits for 300 ms and show only the current response; Stop or reset returns to idle, and choosing a suggestion changes the text without another request.' };
  * ```
  */
 export function useSPFxPnPSearch<T = Record<string, string>>(

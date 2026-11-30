@@ -72,6 +72,8 @@ import { useSPFxContainerInfo } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (2)
 
+#### Read ContainerInfo metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxContainerInfo } from '@apvee/spfx-react-toolkit';
@@ -109,7 +111,7 @@ Container element and optional content-box width/height in CSS pixels.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxContainerInfo.ts:61](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxContainerInfo.ts#L61)
+[packages/spfx-react-toolkit/src/hooks/useSPFxContainerInfo.ts:82](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxContainerInfo.ts#L82)
 
 ## SPFxContainerSize
 
@@ -250,13 +252,19 @@ import { useSPFxContainerSize } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (5)
 
+#### Read ContainerSize metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxContainerSize } from '@apvee/spfx-react-toolkit';
 
 function ContainerLabel() {
   const { size, width } = useSPFxContainerSize();
-  return <span>{size}: {width}px</span>;
+  return (
+    <span>
+      {size}: {width}px
+    </span>
+  );
 }
 ```
 
@@ -292,7 +300,7 @@ Category, exact-category boolean flags and dimensions in CSS pixels.
 
 ### Source (5)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxContainerSize.ts:101](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxContainerSize.ts#L101)
+[packages/spfx-react-toolkit/src/hooks/useSPFxContainerSize.ts:132](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxContainerSize.ts#L132)
 
 ## SPFxFluent9ThemeInfo
 
@@ -389,6 +397,8 @@ import { useSPFxFluent9ThemeInfo } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (7)
 
+#### Read Fluent9ThemeInfo metadata
+
 ```tsx
 import * as React from 'react';
 import { FluentProvider } from '@fluentui/react-components';
@@ -396,7 +406,11 @@ import { useSPFxFluent9ThemeInfo } from '@apvee/spfx-react-toolkit';
 
 function ThemedContent() {
   const { theme } = useSPFxFluent9ThemeInfo();
-  return <FluentProvider theme={theme}><span>Themed content</span></FluentProvider>;
+  return (
+    <FluentProvider theme={theme}>
+      <span>Themed content</span>
+    </FluentProvider>
+  );
 }
 ```
 
@@ -460,7 +474,7 @@ Fluent theme plus SDK availability and optional normalized application-theme met
 
 ### Source (7)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxFluent9ThemeInfo.ts:64](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxFluent9ThemeInfo.ts#L64)
+[packages/spfx-react-toolkit/src/hooks/useSPFxFluent9ThemeInfo.ts:91](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxFluent9ThemeInfo.ts#L91)
 
 ## useSPFxThemeInfo
 
@@ -482,6 +496,8 @@ import { useSPFxThemeInfo } from '@apvee/spfx-react-toolkit/hooks';
 - Error when no host-specific SPFx provider is present.
 
 ### Examples (8)
+
+#### Read ThemeInfo metadata
 
 ```tsx
 import * as React from 'react';
@@ -523,4 +539,4 @@ IReadonlyTheme
 
 ### Source (8)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxThemeInfo.ts:32](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxThemeInfo.ts#L32)
+[packages/spfx-react-toolkit/src/hooks/useSPFxThemeInfo.ts:54](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxThemeInfo.ts#L54)

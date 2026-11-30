@@ -64,9 +64,11 @@ Render this content under an initialized matching SPFx provider, for example [We
 
 ### Observable sample and verification
 
-The lazy `editable-text` tab (`spfx-demo-editable-text`) consumes compiled library exports. It mounts one controlled subject under DemoCard, with all/paragraph/headings/H2–H4 presets, Read/Edit, H2/fallback/empty commands and separate raw stored input versus actual visible policy projection. The editor dictionary selector and last callback are in initially collapsed diagnostics; the selector changes per-instance labels rather than the native SPFx culture. Presets preserve the root; a Read transition ends only that editor session. The separate `tests/fixtures/demo-control-isolation/editable-text-regressions.tsx` accepts a real SPFx web part instance and places two independently controlled policies beside the Shell-owned title.
+Choose **Controlli → EditableText → Edit a controlled block with policy and dictionaries** in the generated explorer. The source-owned scenario consumes compiled library exports and mounts one controlled subject under DemoCard. It retains all/paragraph/headings/H2–H4 policies, Read/Edit, H2/fallback/empty commands and separate stored input versus actual visible policy projection. The complete caller-owned Italian dictionary and partial Project labels live in the portable source recipe; native resource module setup remains required even with complete overrides. Dictionaries and the last callback appear in initially collapsed diagnostics.
 
-Automated DOM tests exercise the pure React panel and real control; compilation and local tests do not establish authenticated SharePoint behavior. See [SharePoint validation](../development/sharepoint-validation/INDEX.md) for pending host, keyboard, IME and document-boundary checks.
+Policy and dictionary changes retain the root and live editor, without normalizing the stored input or emitting a callback. Read ends the body editor session. Reset restores the H2/Read baseline and rejects pending composition flushed by the discarded session. The surrounding Shell title owns a separate editor; an Edit host may already have loaded the shared engine even while this body remains Read.
+
+The separate `tests/fixtures/demo-control-isolation/editable-text-regressions.tsx` retains two independently controlled policies beside the Shell-owned title, native class/style/ref/event forwarding and localized command isolation. DOM tests execute the actual generated source and real editor. Local compilation/tests and fixture builds do not establish native browser focus, physical IME, assistive technology or authenticated SharePoint behavior. See [SharePoint validation](../development/sharepoint-validation/INDEX.md).
 
 ## Web part title authority and editing
 
@@ -140,7 +142,19 @@ The visible Edit title lazily requests the editor. Loading keeps the read title 
 
 The actual sample root uses the shell, manifest defaults, searchable metadata and a show-title pane toggle. Its lazy **WebPartShell** panel makes appearance, Card size, title position, surfaces/padding, inherited host theme/direction, property replacement and visibility observable. Its note/counter show retained body state or the documented structural reset. After hiding the header action, restore visibility using the body Show title switch or existing pane toggle. Dedicated browser fixtures cover native ref, event and style forwarding. Build the library before the app and restart an active serve after library changes. See [development checks](../development/verification.md#sample-and-component-checks) and the [authenticated checklist](../development/sharepoint-validation/INDEX.md#focus-input-and-accessibility).
 
-Local Chrome acceptance covers both source and compiled-library fixtures. `scripts/check-title-toolbar-localization-browser.cjs` checks the 50 UI catalogs, color tooltips, instance isolation and narrow/RTL layouts; `scripts/check-title-toolbar-geometry-browser.cjs` checks foreground rendering, whole-title formatting, overflow, themes, forced colors and native 200% zoom. These fixtures mount real providers/hooks with service doubles; composition events use CDP and paste uses a synthetic ClipboardEvent, alongside actual mouse/keyboard interactions. They establish local behavior, not authenticated host save/reload/search, live Teams/Office/Outlook behavior, device IME, touch or screen-reader acceptance. Those checks remain NOT EXECUTED until their own host observations are recorded. Catalog completeness and localized UI bindings do not establish native-speaker certification of the translations.
+Local Chrome checks target both source and compiled-library fixtures. Build matching Shell-only bundles first, then run the dedicated checkers:
+
+```bash
+npm run build:library
+SX_BROWSER_SHELL_ONLY=1 node tests/browser/build/build-sx-browser-fixture.cjs
+STYLES_PANEL_SHELL_ONLY=1 node tests/browser/build/build-styles-panel-browser.cjs
+node tests/browser/check/check-title-toolbar-localization-browser.cjs
+node tests/browser/check/check-title-toolbar-geometry-browser.cjs
+```
+
+Both checkers own allocated loopback servers and accept `PLAYWRIGHT_MODULE_PATH` (default `playwright`). The [localization checker](../../../tests/browser/check/check-title-toolbar-localization-browser.cjs) accepts `SX_BROWSER_EXECUTABLE` (default macOS Google Chrome); `TITLE_LOCALIZATION_EVIDENCE` overrides `.docs/maintenance/title-toolbar-localization/browser`. Leave `TITLE_LOCALIZATION_SKIP_CATALOGS` unset for all 50 catalogs. The [geometry checker](../../../tests/browser/check/check-title-toolbar-geometry-browser.cjs) uses `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` directly, including disposable native-zoom profiles; `TITLE_TOOLBAR_EVIDENCE` overrides `.docs/maintenance/title-toolbar-localization/geometry`. Leave `TITLE_TOOLBAR_SKIP_LEGACY` and `TITLE_TOOLBAR_RESET_ONLY` unset for its complete scope. Each directory receives `report.json` (including reached checks on failure) and screenshots. Inspect process exit and diagnostics; a partial report is not full acceptance. Rebuild after changes, and follow [fixture prerequisites and evidence policy](../development/verification.md#focused-manual-fixtures).
+
+The localization checker checks the 50 UI catalogs, color tooltips, instance isolation and narrow/RTL layouts; the geometry checker checks foreground rendering, whole-title formatting, overflow, themes, forced colors and native 200% zoom. These fixtures mount real providers/hooks with service doubles; composition events use CDP and paste uses a synthetic ClipboardEvent, alongside actual mouse/keyboard interactions. They establish local behavior, not authenticated host save/reload/search, live Teams/Office/Outlook behavior, device IME, touch or screen-reader acceptance. Those checks remain NOT EXECUTED until their own host observations are recorded. Catalog completeness and localized UI bindings do not establish native-speaker certification of the translations.
 
 ### Header action slot
 
@@ -163,3 +177,15 @@ The Shell-owned title delegates to [EditableText](../../api/controls/editable-te
 <!-- toolkit:include symbol="EditableText" section="example" title="Render saved semantic theme color" -->
 
 <!-- toolkit:include symbol="EditableText" section="example" title="Persist HTML and searchable text through SPFx properties" -->
+
+## Observe the actual Shell presentation lifecycle
+
+The test web part exposes three source-owned **WebPartShell** scenarios under **Controlli**. They receive a presentation port for the existing outer Shell and use its initialized provider; copying them into another host requires the same port shape. They never render a second Shell. Choose **Use Card baseline** explicitly before testing Card retention. Title position, visibility, Card size and changes between non-subtle Card appearances retain the note and counter. Switching between subtle and Card can remount that content; the explorer keeps its group, feature and scenario selection above the Shell.
+
+Presentation presets are explicit commands, so selecting a scenario preserves the current outer presentation. **Ripristina scenario** applies the selected source baseline and resets the local values owned by that scenario. Only **Configure the actual web part Shell** owns title commands and restores the persisted title to `SPFx React Toolkit`, and only on explicit reset in actual native Edit mode. The retention and remount scenarios preserve all persisted title properties in Read and Edit. Mount and selection never reset the title. The configuration scenario provides an always-reachable **Show title** command and moves focus there only when a visible header becomes hidden; mounting an already-hidden title preserves navigation focus.
+
+<!-- toolkit:include symbol="WebPartShell" section="scenario" title="Configure the actual web part Shell" -->
+
+<!-- toolkit:include symbol="WebPartShell" section="scenario" title="Retain content through Shell presentation changes" -->
+
+<!-- toolkit:include symbol="WebPartShell" section="scenario" title="Observe content remount between subtle and Card" -->

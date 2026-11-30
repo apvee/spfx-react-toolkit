@@ -47,9 +47,13 @@ import { Stage } from '@apvee/spfx-react-toolkit/controls/stage';
 
 <Stage presentation="dialog" trigger={<button type="button">Edit</button>}>
   <Stage.Header title="Profile" closeLabel="Close" />
-  <Stage.Body><input aria-label="Name" /></Stage.Body>
-  <Stage.Footer><button type="button">Save</button></Stage.Footer>
-</Stage>
+  <Stage.Body>
+    <input aria-label="Name" />
+  </Stage.Body>
+  <Stage.Footer>
+    <button type="button">Save</button>
+  </Stage.Footer>
+</Stage>;
 ```
 
 #### Profile editor with native Form ownership
@@ -220,7 +224,7 @@ The header div within the active surface; its ref targets that div.
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/stage/stage.tsx:152](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/stage/stage.tsx#L152)
+[packages/spfx-react-toolkit/src/controls/stage/stage.tsx:429](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/stage/stage.tsx#L429)
 
 ## Stage.Body
 
@@ -298,7 +302,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/controls/stage/stage.tsx:178](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/stage/stage.tsx#L178)
+[packages/spfx-react-toolkit/src/controls/stage/stage.tsx:455](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/stage/stage.tsx#L455)
 
 ## Stage.Footer
 
@@ -376,7 +380,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/controls/stage/stage.tsx:191](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/stage/stage.tsx#L191)
+[packages/spfx-react-toolkit/src/controls/stage/stage.tsx:468](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/stage/stage.tsx#L468)
 
 ## Stage.Header
 
@@ -454,7 +458,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source (4)
 
-[packages/spfx-react-toolkit/src/controls/stage/stage.tsx:165](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/stage/stage.tsx#L165)
+[packages/spfx-react-toolkit/src/controls/stage/stage.tsx:442](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/stage/stage.tsx#L442)
 
 ## StageBodyProps
 

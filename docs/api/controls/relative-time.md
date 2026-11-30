@@ -38,9 +38,10 @@ import { RelativeTime } from '@apvee/spfx-react-toolkit/controls/relative-time';
 ```tsx
 import * as React from 'react';
 import { FormattedText, RelativeTime } from '@apvee/spfx-react-toolkit';
+
 <FormattedText variant="caption1" subtle>
   <RelativeTime dateTime="2026-01-01T12:00:00Z" locale="it-IT" timeZone="Europe/Rome" />
-</FormattedText>
+</FormattedText>;
 ```
 
 #### Separate SPFx UI culture from the site time zone
@@ -113,7 +114,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/relative-time/relative-time.tsx:65](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/relative-time/relative-time.tsx#L65)
+[packages/spfx-react-toolkit/src/controls/relative-time/relative-time.tsx:161](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/relative-time/relative-time.tsx#L161)
 
 ## RelativeTimeProps
 

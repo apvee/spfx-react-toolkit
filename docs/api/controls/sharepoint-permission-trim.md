@@ -95,14 +95,17 @@ import { SharePointPermissionTrim } from '@apvee/spfx-react-toolkit/controls/sha
 
 ### Examples (2)
 
+#### Current web permission branches
+
 ```tsx
 import * as React from 'react';
 import { SharePointPermissionTrim } from '@apvee/spfx-react-toolkit';
 import { SPPermission } from '@microsoft/sp-page-context';
+
 <SharePointPermissionTrim permissions={[SPPermission.addListItems]}>
   <button>Create</button>
   <SharePointPermissionTrim.Fallback>Read only</SharePointPermissionTrim.Fallback>
-</SharePointPermissionTrim>
+</SharePointPermissionTrim>;
 ```
 
 ### Signatures (2)
@@ -228,7 +231,7 @@ Active children without a wrapper.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx:134](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx#L134)
+[packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx:374](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx#L374)
 
 ## SharePointPermissionTrim.ErrorFallback
 
@@ -301,7 +304,7 @@ FunctionComponent<SharePointPermissionTrimBranchProps>
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx:179](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx#L179)
+[packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx:419](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx#L419)
 
 ## SharePointPermissionTrim.Fallback
 
@@ -374,7 +377,7 @@ FunctionComponent<SharePointPermissionTrimBranchProps>
 
 ### Source (4)
 
-[packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx:164](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx#L164)
+[packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx:404](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx#L404)
 
 ## SharePointPermissionTrim.Loading
 
@@ -447,7 +450,7 @@ FunctionComponent<SharePointPermissionTrimBranchProps>
 
 ### Source (5)
 
-[packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx:149](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx#L149)
+[packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx:389](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-permission-trim/sharepoint-permission-trim.tsx#L389)
 
 ## SharePointPermissionTrimBranchProps
 

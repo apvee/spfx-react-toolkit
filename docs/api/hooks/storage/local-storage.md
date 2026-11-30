@@ -345,4 +345,4 @@ Contract: see [SPFxStorageHook.setValue](local-storage.md#spfxstoragehook).
 
 ### Source (5)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxStorage.ts:336](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxStorage.ts#L336)
+[packages/spfx-react-toolkit/src/hooks/useSPFxStorage.ts:394](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxStorage.ts#L394)

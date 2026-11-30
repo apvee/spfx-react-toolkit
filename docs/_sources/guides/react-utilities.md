@@ -8,7 +8,9 @@ Keep callback identity stable after commit while reading current state, and dist
 
 ### Import choices
 
-Root imports, `/hooks` and historical hook leaves remain supported. The narrow clean `/hooks/useStableCallback` and `/styles/useSx` aliases point to the same canonical hooks. `/styles` exposes `useSx` alongside descriptors and types. Mixed aliases share context and renderer identity rather than adding instances. See [package imports](package-imports.md) for complete examples, resolver/peer requirements and measured budgets. The Imports web part complements the existing React Hooks and Styles scenarios.
+Root imports, `/hooks` and historical hook leaves remain supported. The narrow clean `/hooks/useStableCallback` and `/styles/useSx` aliases point to the same canonical hooks. `/styles` exposes `useSx` alongside descriptors and types. Mixed aliases share context and renderer identity rather than adding instances. See [package imports](package-imports.md) for complete examples, resolver/peer requirements and measured budgets. The **Compare root domain and historical imports** scenario under `useSx` exercises import identity alongside the `useStableCallback` and styling scenarios.
+
+<!-- toolkit:include symbol="useSx" section="scenario" title="Compare root domain and historical imports" -->
 
 ### useStableCallback
 
@@ -32,11 +34,13 @@ The underlying hook is exported and typed by Fluent UI 9, but its upstream sourc
 
 ### Web part scenario
 
-Open **React Hooks** in the test web part. Increment the counter, then select **Invoke original callback**. The observed counter should match the current counter and **Same callback identity** should read **yes**. The scenario retains the callback captured at mount rather than replacing it on each render.
+Open **Hook → useStableCallback** in the test web part and select **Report current count through a retained callback**. Increment the counter, then select **Invoke original callback**. The observed counter should match the current counter and **Same callback identity** should read **yes**. The scenario retains the callback captured at mount rather than replacing it on each render. **Retain callback identity through rerenders** instead provides a dedicated **Rerender component** command and counts invocations of its original callback; its reset clears those observations while preserving the original reference.
 
 Local tests exercise that component in a DOM harness with the actual hook. Authenticated SharePoint-host execution must be recorded separately.
 
 - [Toolkit alias](../../../packages/spfx-react-toolkit/src/hooks/useStableCallback.ts)
 - [Fluent implementation](https://github.com/microsoft/fluentui/blob/master/packages/react-components/react-utilities/src/hooks/useEventCallback.ts)
 
-<!-- toolkit:include symbol="useStableCallback" section="example" title="Report current count through a retained callback" -->
+<!-- toolkit:include symbol="useStableCallback" section="scenario" title="Report current count through a retained callback" -->
+
+<!-- toolkit:include symbol="useStableCallback" section="scenario" title="Retain callback identity through rerenders" -->

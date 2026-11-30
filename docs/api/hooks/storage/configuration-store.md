@@ -113,10 +113,17 @@ import { useSPFxConfigurationStore } from '@apvee/spfx-react-toolkit';
 function PageSize() {
   const store = useSPFxConfigurationStore({ mode: 'layered' });
   const save = async () => {
-    try { await store.save('my-app:pageSize', 50, { scope: 'site' }); }
-    catch (error) { console.error(error); }
+    try {
+      await store.save('my-app:pageSize', 50, { scope: 'site' });
+    } catch (error) {
+      console.error(error);
+    }
   };
-  return <button disabled={!store.isReady || store.isWriting} onClick={save}>Save site override</button>;
+  return (
+    <button disabled={!store.isReady || store.isWriting} onClick={save}>
+      Save site override
+    </button>
+  );
 }
 ```
 
@@ -211,4 +218,4 @@ Contract: see [SPFxConfigurationStoreService.save](../../services/configuration-
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxConfigurationStore.ts:100](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxConfigurationStore.ts#L100)
+[packages/spfx-react-toolkit/src/hooks/useSPFxConfigurationStore.ts:283](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxConfigurationStore.ts#L283)

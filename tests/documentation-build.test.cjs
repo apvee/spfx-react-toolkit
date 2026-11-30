@@ -18,14 +18,14 @@ function mirror(t, real = false) {
   } else fs.cpSync(fixture, root, { recursive: true });
   fs.copyFileSync(path.join(repository, 'packages/spfx-react-toolkit/tsdoc.json'), path.join(root, 'packages/spfx-react-toolkit/tsdoc.json'));
   fs.copyFileSync(path.join(repository, 'package-lock.json'), path.join(root, 'package-lock.json'));
-  fs.cpSync(path.join(repository, 'scripts'), path.join(root, 'scripts'), { recursive: true });
+  require('./fixtures/generated-tooling/helpers.cjs').copyEngineInputs(root, ['packages/spfx-react-toolkit/scripts/localization-resources.cjs', 'packages/spfx-react-toolkit/scripts/pack-library.cjs']);
   fs.symlinkSync(path.join(repository, 'node_modules'), path.join(root, 'node_modules'), 'dir');
   return root;
 }
-function run(root, args = [], mode, cwd = root) {
+function run(root, args = [], mode, cwd = root, timeout) {
   const env = { ...process.env }; delete env.TOOLKIT_DOCS_MODE;
   if (mode !== undefined) env.TOOLKIT_DOCS_MODE = mode;
-  return spawnSync(process.execPath, [path.join(root, 'scripts/documentation.cjs'), ...args], { cwd, env, encoding: 'utf8' });
+  return spawnSync(process.execPath, [path.join(root, 'scripts/docs/documentation.cjs'), ...args], { cwd, env, encoding: 'utf8', timeout });
 }
 function snapshot(root) {
   const result = {};
@@ -71,20 +71,50 @@ test('CLI --check overrides write, rejects unknown env and arguments, and valida
   assert.match(invalid.stderr, /TS1109/);
   assert.deepEqual(snapshot(root), initial);
 });
-test('library build and CI use one canonical CLI with job-wide check mode', () => {
+test('library build keeps compilation/localization and CI checks explicit generated artifacts before build', () => {
   const metadata = require('../packages/spfx-react-toolkit/package.json');
-  assert.equal(metadata.scripts.build.split('node ../../scripts/documentation.cjs').length - 1, 1);
-  assert.match(metadata.scripts.build, /tsc.*localization-resources.cjs --emit && node ..\/..\/scripts\/documentation.cjs$/);
+  assert.equal(metadata.scripts.build, 'node scripts/localization-resources.cjs --check-inventory && node scripts/compile-library.cjs && node scripts/localization-resources.cjs --emit');
+  assert.equal(metadata.scripts['pack:artifact'], 'node scripts/pack-library.cjs');
   const root = require('../package.json');
-  assert.equal(root.scripts['docs:generate'], 'node scripts/documentation.cjs');
-  assert.equal(root.scripts['docs:check'], 'node scripts/documentation.cjs --check');
+  assert.equal(root.scripts['pack:library'], 'npm run build:library && npm run pack:artifact --workspace @apvee/spfx-react-toolkit');
+  assert.equal(root.scripts['docs:generate'], 'node scripts/docs/documentation.cjs');
+  assert.equal(root.scripts['docs:check'], 'node scripts/docs/documentation.cjs --check');
+  assert.equal(root.scripts['generated:sync'], 'node scripts/docs/generated.cjs');
+  assert.equal(root.scripts['generated:check'], 'node scripts/docs/generated.cjs --check');
   const workflow = fs.readFileSync(path.join(repository, '.github/workflows/verify.yml'), 'utf8');
-  assert.match(workflow, /    env:\n      TOOLKIT_DOCS_MODE: check\n    steps:/);
+  assert.ok(!workflow.includes('TOOLKIT_DOCS_MODE'));
+  assert.ok(workflow.indexOf('scripts/docs/generated.cjs --check') < workflow.indexOf('- run: npm run build'));
+  assert.match(workflow, /network-namespace-probe.cjs/);
   for (const command of ['build', 'package:solution', 'verify:package']) assert.ok(workflow.includes('- run: npm run ' + command));
 });
-test('real copied library build refuses stale sources and missing development/llms without changing document bytes or mtimes', { timeout: 240000 }, t => {
+const generationTimeoutMs = 180000;
+const realBuildTimeoutMs = 110000;
+// Baseline generation, two real builds/checks and bounded mirror/assertion overhead.
+const copiedBuildTimeoutMs = generationTimeoutMs + 2 * (realBuildTimeoutMs + generationTimeoutMs) + 10000;
+test('real copied library build compiles/localizes stale or missing documents; separate generated check refuses without writes', { timeout: copiedBuildTimeoutMs }, t => {
+  const started = process.hrtime.bigint(), boundaries = [];
+  const elapsed = () => Number(process.hrtime.bigint() - started) / 1e6;
+  let completed = false;
+  t.after(() => {
+    if (!completed) t.diagnostic(JSON.stringify({ diagnostic: 'copied library subprocesses', elapsedMs: elapsed(), boundaries }));
+  });
+  function normalExit(label, expectedStatus, operation) {
+    const before = elapsed(), result = operation();
+    const detail = { boundary: label, startedMs: before, elapsedMs: elapsed() - before,
+      status: result.status, signal: result.signal, pid: result.pid,
+      error: result.error === undefined ? undefined : { name: result.error.name, code: result.error.code, message: result.error.message.slice(0, 1024) },
+      stdoutBytes: Buffer.byteLength(result.stdout ?? ''), stderrBytes: Buffer.byteLength(result.stderr ?? ''),
+      stdout: result.stdout?.slice(0, 2048), stderr: result.stderr?.slice(0, 2048) };
+    boundaries.push(detail);
+    const context = label + ': ' + JSON.stringify(detail);
+    assert.equal(result.error, undefined, context);
+    // spawnSync uses the legacy Node null contract when no signal terminated the child.
+    assert.equal(result.signal, null, context);
+    assert.equal(result.status, expectedStatus, context);
+    return result;
+  }
   const root = mirror(t, true);
-  const baseline = run(root);
+  const baseline = normalExit('baseline documentation write', 0, () => run(root, [], undefined, root, generationTimeoutMs));
   assert.equal(baseline.status, 0, baseline.stderr);
   const source = path.join(root, 'packages/spfx-react-toolkit/src/hooks/useStableCallback.ts');
   const original = fs.readFileSync(source, 'utf8');
@@ -92,14 +122,23 @@ test('real copied library build refuses stale sources and missing development/ll
   const developmentSource = path.join(root, 'docs/_sources/development/documentation.md');
   const originalDevelopment = fs.readFileSync(developmentSource, 'utf8');
   fs.appendFileSync(developmentSource, '\nBuild integration development freshness probe.\n');
-  const developmentRoutes = Object.keys(snapshot(root)).filter(route => route.startsWith('docs/development/') && route.endsWith('.md'));
-  assert.equal(developmentRoutes.length, 5);
+  const developmentRoutes = Object.keys(snapshot(root)).filter(route => route.startsWith('docs/development/') && route.endsWith('.md')).sort();
+  const expectedDevelopmentRoutes = [
+    'docs/development/INDEX.md',
+    'docs/development/documentation.md',
+    'docs/development/native-executable-scenarios.md',
+    'docs/development/setup.md',
+    'docs/development/sharepoint-validation/INDEX.md',
+    'docs/development/verification.md',
+  ];
+  assert.deepEqual(developmentRoutes, expectedDevelopmentRoutes);
   function build(label, expectedRoutes) {
     const before = snapshot(root);
-    const result = spawnSync('npm', ['run', 'build:library'], { cwd: root, env: { ...process.env, TOOLKIT_DOCS_MODE: 'check' }, encoding: 'utf8', timeout: 110000 });
-    assert.notEqual(result.status, 0, label);
-    assert.match(result.stderr, /stale generated documentation/i, result.stdout + result.stderr);
-    for (const route of expectedRoutes) assert.ok(result.stderr.includes(route), label + ': missing stale route ' + route);
+    const result = normalExit(label + ':build', 0, () => spawnSync('npm', ['run', 'build:library'], { cwd: root, env: { ...process.env, TOOLKIT_DOCS_MODE: 'check' }, encoding: 'utf8', timeout: realBuildTimeoutMs }));
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const checked = normalExit(label + ':check', 1, () => spawnSync(process.execPath, [path.join(root, 'scripts/docs/generated.cjs'), '--check'], { cwd: root, encoding: 'utf8', timeout: generationTimeoutMs }));
+    assert.match(checked.stderr, /stale generated/i, checked.stderr);
+    for (const route of expectedRoutes) assert.ok(checked.stderr.includes(route), label + ': missing stale route ' + route);
     assert.match(result.stdout, /Emitted|localization|resources/i);
     assert.ok(fs.existsSync(path.join(root, 'packages/spfx-react-toolkit/lib/index.js')), 'real tsc must run');
     const inventory = JSON.parse(fs.readFileSync(path.join(root, 'packages/spfx-react-toolkit/localization/resources.json'), 'utf8'));
@@ -115,6 +154,27 @@ test('real copied library build refuses stale sources and missing development/ll
   fs.writeFileSync(developmentSource, originalDevelopment);
   fs.unlinkSync(path.join(root, 'llms.txt'));
   fs.rmSync(path.join(root, 'docs/development'), { recursive: true });
-  build('missing development directory and llms.txt', [...developmentRoutes, 'llms.txt']);
-  assert.equal(fs.existsSync(path.join(root, 'docs/development')), false, 'check-mode build must not recreate the missing directory');
+  build('missing development directory and llms.txt', [...expectedDevelopmentRoutes, 'llms.txt']);
+  assert.equal(fs.existsSync(path.join(root, 'docs/development')), false, 'build must not recreate the missing directory');
+  completed = true;
+});
+
+test('package-owned pack uses its library and repository artifacts from a neutral cwd', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'library-pack-boundary-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const library = path.join(root, 'packages/spfx-react-toolkit');
+  fs.mkdirSync(path.join(library, 'scripts'), { recursive: true });
+  fs.copyFileSync(path.join(repository, 'packages/spfx-react-toolkit/scripts/pack-library.cjs'), path.join(library, 'scripts/pack-library.cjs'));
+  fs.writeFileSync(path.join(library, 'package.json'), JSON.stringify({ name: 'toolkit-pack-boundary', version: '1.0.0', files: ['payload.txt'] }));
+  fs.writeFileSync(path.join(library, 'payload.txt'), 'owned library payload\n');
+  const result = spawnSync(process.execPath, [path.join(library, 'scripts/pack-library.cjs')], { cwd: os.tmpdir(), encoding: 'utf8', timeout: 30000 });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const archive = path.join(root, 'artifacts/toolkit-pack-boundary-1.0.0.tgz');
+  assert.ok(fs.existsSync(archive), result.stdout + result.stderr);
+  const listing = spawnSync('tar', ['-tzf', archive], { encoding: 'utf8' });
+  assert.equal(listing.status, 0, listing.stderr);
+  assert.deepEqual(listing.stdout.trim().split('\n').sort(), ['package/package.json', 'package/payload.txt']);
+  const payload = spawnSync('tar', ['-xOzf', archive, 'package/payload.txt'], { encoding: 'utf8' });
+  assert.equal(payload.status, 0, payload.stderr);
+  assert.equal(payload.stdout, 'owned library payload\n');
 });

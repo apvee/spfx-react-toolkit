@@ -32,7 +32,11 @@ import { PreviewCard } from '@apvee/spfx-react-toolkit/controls/preview-card';
 import * as React from 'react';
 import { PreviewCard } from '@apvee/spfx-react-toolkit/controls/preview-card';
 
-<PreviewCard title="Report" image={{ src: '/report.jpg', alt: 'Report cover' }} actions={<button>Open report</button>} />
+<PreviewCard
+  title="Report"
+  image={{ src: '/report.jpg', alt: 'Report cover' }}
+  actions={<button>Open report</button>}
+/>;
 ```
 
 #### Report card with loading and notes
@@ -105,7 +109,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/preview-card/preview-card.tsx:56](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/preview-card/preview-card.tsx#L56)
+[packages/spfx-react-toolkit/src/controls/preview-card/preview-card.tsx:222](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/preview-card/preview-card.tsx#L222)
 
 ## PreviewCardAppearance
 

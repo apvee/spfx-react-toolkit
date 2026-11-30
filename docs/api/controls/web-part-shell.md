@@ -28,11 +28,22 @@ import { getWebPartShellPropertiesMetadata } from '@apvee/spfx-react-toolkit/con
 
 ### Examples
 
+#### Compose searchable title metadata in a web part
+
 ```ts
-import { IWebPartShellProperties, getWebPartShellPropertiesMetadata } from '@apvee/spfx-react-toolkit';
-import { BaseClientSideWebPart, IWebPartPropertiesMetadata } from '@microsoft/sp-webpart-base';
+import {
+  IWebPartShellProperties,
+  getWebPartShellPropertiesMetadata
+} from '@apvee/spfx-react-toolkit';
+import {
+  BaseClientSideWebPart,
+  IWebPartPropertiesMetadata
+} from '@microsoft/sp-webpart-base';
+
 export class ExampleWebPart extends BaseClientSideWebPart<IWebPartShellProperties> {
-  public render(): void { this.domElement.textContent = this.properties.title; }
+  public render(): void {
+    this.domElement.textContent = this.properties.title;
+  }
   protected get propertiesMetadata(): IWebPartPropertiesMetadata {
     return { ...getWebPartShellPropertiesMetadata() };
   }
@@ -55,7 +66,7 @@ A new map and title descriptor on every call.
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/web-part-shell/web-part-shell-metadata.ts:27](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/web-part-shell/web-part-shell-metadata.ts#L27)
+[packages/spfx-react-toolkit/src/controls/web-part-shell/web-part-shell-metadata.ts:66](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/web-part-shell/web-part-shell-metadata.ts#L66)
 
 ## WebPartShell
 
@@ -104,15 +115,28 @@ import { IWebPartShellProperties, WebPartShell } from '@apvee/spfx-react-toolkit
 import { Button } from '@fluentui/react-components';
 import * as ReactDom from 'react-dom';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
-interface Properties extends IWebPartShellProperties { listId: string; }
+
+interface Properties extends IWebPartShellProperties {
+  listId: string;
+}
 export class ExampleWebPart extends BaseClientSideWebPart<Properties> {
   public render(): void {
-    ReactDom.render(<WebPartShell instance={this} appearance="filled" size="small" titlePosition="inside"
-      action={<Button onClick={() => this.render()}>Refresh</Button>}>
-      <p>Workspace content</p>
-    </WebPartShell>, this.domElement);
+    ReactDom.render(
+      <WebPartShell
+        instance={this}
+        appearance="filled"
+        size="small"
+        titlePosition="inside"
+        action={<Button onClick={() => this.render()}>Refresh</Button>}
+      >
+        <p>Workspace content</p>
+      </WebPartShell>,
+      this.domElement
+    );
   }
-  protected onDispose(): void { ReactDom.unmountComponentAtNode(this.domElement); }
+  protected onDispose(): void {
+    ReactDom.unmountComponentAtNode(this.domElement);
+  }
 }
 ```
 
@@ -234,7 +258,7 @@ The provider-composed shell, once services are ready.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/controls/web-part-shell/web-part-shell.tsx:146](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/web-part-shell/web-part-shell.tsx#L146)
+[packages/spfx-react-toolkit/src/controls/web-part-shell/web-part-shell.tsx:446](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/web-part-shell/web-part-shell.tsx#L446)
 
 ## IWebPartShellProperties
 

@@ -5,7 +5,7 @@ const webpack = require('webpack');
 const base = require('./formatted-text-harness.cjs');
 const root = path.resolve(__dirname, '../..');
 const temporary = [];
-const { nativeResourceAliases } = require('../../scripts/localization-webpack.internal.cjs');
+const { nativeResourceAliases } = require('../../scripts/verification/localization-webpack.internal.cjs');
 let chartFailure = false;
 let attempts = 0;
 /** Test-only fault seam. All successful renders delegate to the official Charts component. */
@@ -29,7 +29,7 @@ async function loadChartFaultModule(entry, { nativeCulture = 'en-US', nativeOver
       else if (/^(react(?:-dom)?(?:\/|$)|@fluentui\/|@griffel\/)/.test(request || '')) callback(null, `commonjs ${require.resolve(request, { paths: [root] })}`);
       else callback();
     }],
-    module: { rules: [{ test: /\.tsx?$/, use: path.join(root, 'scripts/sx-browser-typescript-loader.cjs') }] },
+    module: { rules: [{ test: /\.tsx?$/, use: path.join(root, 'tests/browser/helpers/sx-browser-typescript-loader.cjs') }] },
   });
   const stats = await new Promise((resolve, reject) => compiler.run((error, result) => compiler.close(closeError => {
     if (error || closeError) reject(error || closeError); else resolve(result);

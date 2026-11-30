@@ -177,9 +177,7 @@ function VersionDisplay() {
   const { data, isLoading, error } = useSPFxTenantProperty<string>('appVersion');
 
   if (isLoading) return <span>Loading version...</span>;
-  if (error) return <div role="alert">
-    Failed to load: {error.message}
-  </div>;
+  if (error) return <div role="alert">Failed to load: {error.message}</div>;
 
   return <span>Current Version: {data ?? 'Not Set'}</span>;
 }
@@ -359,4 +357,4 @@ Contract: see [SPFxTenantPropertyResult.load](tenant-property.md#spfxtenantprope
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxTenantProperty.ts:262](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxTenantProperty.ts#L262)
+[packages/spfx-react-toolkit/src/hooks/useSPFxTenantProperty.ts:341](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxTenantProperty.ts#L341)

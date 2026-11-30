@@ -49,28 +49,6 @@ function Counter() {
 }
 ```
 
-#### Report current count through a retained callback
-
-```tsx
-import * as React from 'react';
-import { useStableCallback } from '@apvee/spfx-react-toolkit/hooks/useStableCallback';
-
-export function Counter(): React.ReactElement {
-  const [count, setCount] = React.useState(0);
-  const [message, setMessage] = React.useState('');
-  const report = useStableCallback((label: string) => `${label}: ${count}`);
-  const originalReport = React.useRef(report);
-  return <div>
-    <button onClick={() => setCount(current => current + 1)}>Increment</button>
-    <button onClick={() => setMessage(report('Current count'))}>Report</button>
-    <button onClick={() => setMessage(originalReport.current('Current count'))}>Invoke original callback</button>
-    <p>Count: {count}</p>
-    <p>{message}</p>
-    <p>Same callback identity: {originalReport.current === report ? 'yes' : 'no'}</p>
-  </div>;
-}
-```
-
 ### See also
 
 - https://github.com/microsoft/fluentui/blob/master/packages/react-components/react-utilities/src/hooks/useEventCallback.ts
@@ -105,7 +83,7 @@ with no wrapper or additional behavior.
 
 ### Source
 
-[packages/spfx-react-toolkit/src/hooks/useStableCallback.ts:62](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useStableCallback.ts#L62)
+[packages/spfx-react-toolkit/src/hooks/useStableCallback.ts:172](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useStableCallback.ts#L172)
 
 ## useSx
 
@@ -205,4 +183,4 @@ Class composer, stable while renderer/direction stay unchanged.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/hooks/useSx.ts:66](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSx.ts#L66)
+[packages/spfx-react-toolkit/src/hooks/useSx.ts:462](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSx.ts#L462)

@@ -466,11 +466,17 @@ function TenantSetting() {
       setFailure(failure instanceof Error ? failure.message : String(failure));
     }
   };
-  return <>
-    <button disabled={!store.isReady || store.isLoading} onClick={() => void run()}>Load setting</button>
-    {(failure ?? store.error?.message) && <span role="alert">{failure ?? store.error?.message}</span>}
-    <pre>{JSON.stringify(result)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={!store.isReady || store.isLoading} onClick={() => void run()}>
+        Load setting
+      </button>
+      {(failure ?? store.error?.message) && (
+        <span role="alert">{failure ?? store.error?.message}</span>
+      )}
+      <pre>{JSON.stringify(result)}</pre>
+    </>
+  );
 }
 ```
 
@@ -557,4 +563,4 @@ Contract: see [SPFxTenantKeyValueStoreResult.save](tenant-key-value-store.md#spf
 
 ### Source (7)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxTenantKeyValueStore.ts:268](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxTenantKeyValueStore.ts#L268)
+[packages/spfx-react-toolkit/src/hooks/useSPFxTenantKeyValueStore.ts:469](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxTenantKeyValueStore.ts#L469)

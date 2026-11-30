@@ -10,7 +10,144 @@ Keep callback identity stable after commit while reading current state, and dist
 
 ### Import choices
 
-Root imports, `/hooks` and historical hook leaves remain supported. The narrow clean `/hooks/useStableCallback` and `/styles/useSx` aliases point to the same canonical hooks. `/styles` exposes `useSx` alongside descriptors and types. Mixed aliases share context and renderer identity rather than adding instances. See [package imports](package-imports.md) for complete examples, resolver/peer requirements and measured budgets. The Imports web part complements the existing React Hooks and Styles scenarios.
+Root imports, `/hooks` and historical hook leaves remain supported. The narrow clean `/hooks/useStableCallback` and `/styles/useSx` aliases point to the same canonical hooks. `/styles` exposes `useSx` alongside descriptors and types. Mixed aliases share context and renderer identity rather than adding instances. See [package imports](package-imports.md) for complete examples, resolver/peer requirements and measured budgets. The **Compare root domain and historical imports** scenario under `useSx` exercises import identity alongside the `useStableCallback` and styling scenarios.
+
+#### Compare root domain and historical imports
+
+```tsx
+import * as React from 'react';
+import { Button, Field, FluentProvider, Select } from '@fluentui/react-components';
+import { useStableCallback as rootCallback, useSx as rootSx, width as rootWidth, minWidth, overflow, background, flex, gap } from '@apvee/spfx-react-toolkit';
+import { useStableCallback as domainCallback } from '@apvee/spfx-react-toolkit/hooks';
+import { useSx as domainSx, typography as domainTypography } from '@apvee/spfx-react-toolkit/styles';
+import { useStableCallback as historicalCallback } from '@apvee/spfx-react-toolkit/lib/hooks/useStableCallback';
+import { useSx as historicalSx } from '@apvee/spfx-react-toolkit/lib/hooks/useSx';
+import * as historicalWidth from '@apvee/spfx-react-toolkit/lib/helpers/styles/width';
+import * as historicalTypography from '@apvee/spfx-react-toolkit/lib/helpers/styles/typography';
+import * as paddingInlineStart from '@apvee/spfx-react-toolkit/lib/helpers/styles/padding-inline-start';
+
+interface DemoRegions {
+  controls?: React.ReactNode;
+  commands?: React.ReactNode;
+  status?: React.ReactNode;
+  diagnostics?: React.ReactNode;
+  children?: React.ReactNode;
+}
+function standalone(regions: DemoRegions): React.ReactElement {
+  return <div>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</div>;
+}
+function useProbeState(resetRevision: number): ProbeState {
+  const [count, setCount] = React.useState(0);
+  const [observed, setObserved] = React.useState<number>();
+  const [override, setOverride] = React.useState(false);
+  const [sameIdentity, setSameIdentity] = React.useState<boolean>();
+  const revision = React.useRef(resetRevision);
+  React.useEffect(() => {
+    if (revision.current === resetRevision) return;
+    revision.current = resetRevision;
+    setCount(0); setObserved(undefined); setOverride(false); setSameIdentity(undefined);
+  }, [resetRevision]);
+  return { count, observed, override, sameIdentity, setSameIdentity,
+    increment: () => setCount(value => value + 1),
+    observe: () => { setObserved(count); return count; },
+    toggleOverride: () => setOverride(value => !value),
+  };
+}
+interface ProbeState {
+  count: number;
+  observed: number | undefined;
+  override: boolean;
+  sameIdentity: boolean | undefined;
+  setSameIdentity(value: boolean): void;
+  increment(): void;
+  observe(): number;
+  toggleOverride(): void;
+}
+interface ProbeProps {
+  scope: string;
+  state: ProbeState;
+  callback: () => number;
+  className: string;
+}
+function Probe({ scope, state, callback, className }: ProbeProps): React.ReactElement {
+  const sx = rootSx();
+  const original = React.useRef<(() => number) | undefined>();
+  React.useEffect(() => { if (!original.current) original.current = callback; }, [callback]);
+  return <div data-imports-demo={scope} className={sx(flex.column, gap.small)}>
+    <div className={sx(flex.row, gap.small)}>
+      <Button onClick={state.increment}>Increment counter</Button>
+      <Button onClick={() => {
+        if (original.current) {
+          state.setSameIdentity(original.current === callback);
+          original.current();
+        }
+      }}>Invoke captured callback</Button>
+      <Button onClick={state.toggleOverride}>{state.override ? 'Remove alternate width' : 'Apply alternate width'}</Button>
+    </div>
+    <p>Current counter: {state.count}</p>
+    <div aria-live="polite">
+      <p>Observed counter: {state.observed === undefined ? 'not invoked' : state.observed}</p>
+      <p>Same callback identity: {state.sameIdentity === undefined ? 'not checked' : state.sameIdentity ? 'yes' : 'no'}</p>
+    </div>
+    <div data-imports-demo={`${scope}-scroll`} role="region" aria-label={`${scope} style preview`} tabIndex={0}
+      className={sx(rootWidth.full, minWidth.zero, overflow.horizontal.auto)}>
+      <p data-imports-demo={`${scope}-preview`} className={className}>Composed width: {state.override ? 360 : 240}px. Body typography and logical start padding.</p>
+    </div>
+  </div>;
+}
+function RootProbe({ resetRevision }: { resetRevision: number }): React.ReactElement {
+  const state = useProbeState(resetRevision);
+  const callback = rootCallback(state.observe);
+  const sx = rootSx();
+  return <Probe scope="root" state={state} callback={callback}
+    className={sx(rootWidth.px(240), domainTypography.body1, paddingInlineStart.px(16), state.override && historicalWidth.px(360))} />;
+}
+function DomainProbe({ resetRevision }: { resetRevision: number }): React.ReactElement {
+  const state = useProbeState(resetRevision);
+  const callback = domainCallback(state.observe);
+  const sx = domainSx();
+  return <Probe scope="domain" state={state} callback={callback}
+    className={sx(historicalWidth.px(240), historicalTypography.body1, paddingInlineStart.px(16), state.override && rootWidth.px(360))} />;
+}
+function HistoricalProbe({ resetRevision }: { resetRevision: number }): React.ReactElement {
+  const state = useProbeState(resetRevision);
+  const callback = historicalCallback(state.observe);
+  const sx = historicalSx();
+  return <Probe scope="legacy" state={state} callback={callback}
+    className={sx(rootWidth.px(240), domainTypography.body1, paddingInlineStart.px(16), state.override && historicalWidth.px(360))} />;
+}
+export function Demo({ render = standalone, resetRevision = 0 }: {
+  render?: (regions: DemoRegions) => React.ReactElement;
+  resetRevision?: number;
+} = {}): React.ReactElement {
+  const [rtl, setRtl] = React.useState(false);
+  const [adapter, setAdapter] = React.useState('root');
+  const revision = React.useRef(resetRevision);
+  const directionSx = rootSx({ dir: rtl ? 'rtl' : undefined });
+  React.useEffect(() => {
+    if (revision.current === resetRevision) return;
+    revision.current = resetRevision;
+    setRtl(false);
+  }, [resetRevision]);
+  return render({
+    controls: <Field label="Import path"><Select select={{ as: 'select', ...{ 'data-demo-variant': 'imports' } }} value={adapter}
+      onChange={(_, data) => setAdapter(data.value)}>
+      <option value="root">Root</option><option value="domain">Domain</option><option value="legacy">Historical leaf</option>
+    </Select></Field>,
+    children: <FluentProvider data-imports-demo="provider" dir={rtl ? 'rtl' : undefined}
+      className={directionSx(background.transparent, minWidth.zero)}>
+      {adapter === 'root' ? <RootProbe resetRevision={resetRevision} />
+        : adapter === 'domain' ? <DomainProbe resetRevision={resetRevision} />
+          : <HistoricalProbe resetRevision={resetRevision} />}
+    </FluentProvider>,
+    diagnostics: <Button data-imports-demo="direction" onClick={() => setRtl(value => !value)}>{rtl ? 'Use host direction' : 'Override direction to RTL'}</Button>,
+  });
+}
+export const demo = {
+  host: 'none', kind: 'snapshot', contentPlacement: 'configuration',
+  observe: 'Select a root, domain or supported historical import adapter. Its captured callback sees the latest count; mixed width descriptors override 240px with 360px, then restore it. Reset keeps the selected adapter and captured identity.',
+};
+```
 
 ### useStableCallback
 
@@ -34,7 +171,7 @@ The underlying hook is exported and typed by Fluent UI 9, but its upstream sourc
 
 ### Web part scenario
 
-Open **React Hooks** in the test web part. Increment the counter, then select **Invoke original callback**. The observed counter should match the current counter and **Same callback identity** should read **yes**. The scenario retains the callback captured at mount rather than replacing it on each render.
+Open **Hook → useStableCallback** in the test web part and select **Report current count through a retained callback**. Increment the counter, then select **Invoke original callback**. The observed counter should match the current counter and **Same callback identity** should read **yes**. The scenario retains the callback captured at mount rather than replacing it on each render. **Retain callback identity through rerenders** instead provides a dedicated **Rerender component** command and counts invocations of its original callback; its reset clears those observations while preserving the original reference.
 
 Local tests exercise that component in a DOM harness with the actual hook. Authenticated SharePoint-host execution must be recorded separately.
 
@@ -45,20 +182,131 @@ Local tests exercise that component in a DOM harness with the actual hook. Authe
 
 ```tsx
 import * as React from 'react';
+import { Button } from '@fluentui/react-components';
 import { useStableCallback } from '@apvee/spfx-react-toolkit/hooks/useStableCallback';
 
-export function Counter(): React.ReactElement {
-  const [count, setCount] = React.useState(0);
-  const [message, setMessage] = React.useState('');
-  const report = useStableCallback((label: string) => `${label}: ${count}`);
-  const originalReport = React.useRef(report);
-  return <div>
-    <button onClick={() => setCount(current => current + 1)}>Increment</button>
-    <button onClick={() => setMessage(report('Current count'))}>Report</button>
-    <button onClick={() => setMessage(originalReport.current('Current count'))}>Invoke original callback</button>
-    <p>Count: {count}</p>
-    <p>{message}</p>
-    <p>Same callback identity: {originalReport.current === report ? 'yes' : 'no'}</p>
-  </div>;
+interface DemoRegions {
+  controls?: React.ReactNode;
+  commands?: React.ReactNode;
+  status?: React.ReactNode;
+  diagnostics?: React.ReactNode;
+  children?: React.ReactNode;
 }
+function standalone(regions: DemoRegions): React.ReactElement {
+  return <div>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</div>;
+}
+
+export function Demo({ render = standalone, resetRevision = 0 }: {
+  render?: (regions: DemoRegions) => React.ReactElement;
+  resetRevision?: number;
+} = {}): React.ReactElement {
+  const [count, setCount] = React.useState(0);
+  const [observed, setObserved] = React.useState<number>();
+  const [message, setMessage] = React.useState('');
+  const [sameIdentity, setSameIdentity] = React.useState<boolean>();
+  const report = useStableCallback((label: string) => {
+    setObserved(count);
+    return `${label}: ${count}`;
+  });
+  const originalReport = React.useRef<typeof report>();
+  React.useEffect(() => {
+    if (originalReport.current === undefined) originalReport.current = report;
+  }, [report]);
+  const revision = React.useRef(resetRevision);
+  React.useEffect(() => {
+    if (revision.current === resetRevision) return;
+    revision.current = resetRevision;
+    setCount(0);
+    setObserved(undefined);
+    setMessage('');
+    setSameIdentity(undefined);
+  }, [resetRevision]);
+  const invokeOriginal = (): void => {
+    const original = originalReport.current;
+    if (original === undefined) return;
+    setSameIdentity(original === report);
+    setMessage(original('Current count'));
+  };
+  return render({
+    commands: <>
+      <Button onClick={() => setCount(current => current + 1)}>Increment counter</Button>
+      <Button onClick={() => setMessage(report('Current count'))}>Report</Button>
+      <Button onClick={invokeOriginal}>Invoke original callback</Button>
+    </>,
+    status: <div role="status" aria-live="polite">
+      <p>Current count: {count}</p>
+      <p>Observed counter: {observed === undefined ? 'not invoked' : observed}</p>
+      <p>{message}</p>
+      <p>Same callback identity: {sameIdentity === undefined ? 'not checked' : sameIdentity ? 'yes' : 'no'}</p>
+    </div>,
+    diagnostics: <p>Invoke after commit. Reset keeps this mounted component and its original callback reference.</p>,
+  });
+}
+export const demo = {
+  host: 'none', kind: 'snapshot', contentPlacement: 'configuration',
+  observe: 'Increment twice, then invoke the original callback: it reports 2. Increment again; the observed value changes only when invoked.',
+};
+```
+
+#### Retain callback identity through rerenders
+
+```tsx
+import * as React from 'react';
+import { Button } from '@fluentui/react-components';
+import { useStableCallback } from '@apvee/spfx-react-toolkit/hooks/useStableCallback';
+
+interface DemoRegions {
+  controls?: React.ReactNode;
+  commands?: React.ReactNode;
+  status?: React.ReactNode;
+  diagnostics?: React.ReactNode;
+  children?: React.ReactNode;
+}
+function standalone(regions: DemoRegions): React.ReactElement {
+  return <div>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</div>;
+}
+
+export function Demo({ render = standalone, resetRevision = 0 }: {
+  render?: (regions: DemoRegions) => React.ReactElement;
+  resetRevision?: number;
+} = {}): React.ReactElement {
+  const [rerenderRevision, setRerenderRevision] = React.useState(0);
+  const [invocations, setInvocations] = React.useState(0);
+  const [sameIdentity, setSameIdentity] = React.useState<boolean>();
+  const callback = useStableCallback(() => setInvocations(current => current + 1));
+  const originalCallback = React.useRef<typeof callback>();
+  React.useEffect(() => {
+    if (originalCallback.current === undefined) originalCallback.current = callback;
+  }, [callback]);
+  const revision = React.useRef(resetRevision);
+  React.useEffect(() => {
+    if (revision.current === resetRevision) return;
+    revision.current = resetRevision;
+    setRerenderRevision(0);
+    setInvocations(0);
+    setSameIdentity(undefined);
+  }, [resetRevision]);
+  const invokeOriginal = (): void => {
+    const original = originalCallback.current;
+    if (original === undefined) return;
+    setSameIdentity(original === callback);
+    original();
+  };
+  return render({
+    commands: <>
+      <Button onClick={() => setRerenderRevision(current => current + 1)}>Rerender component</Button>
+      <Button onClick={invokeOriginal}>Invoke original callback</Button>
+    </>,
+    status: <div role="status" aria-live="polite">
+      <p>Rerender revision: {rerenderRevision}</p>
+      <p>Original invocations: {invocations}</p>
+      <p>Same callback identity: {sameIdentity === undefined ? 'not checked' : sameIdentity ? 'yes' : 'no'}</p>
+    </div>,
+    diagnostics: <p>Rerender uses React state. Reset clears the observations without replacing the original callback reference.</p>,
+  });
+}
+export const demo = {
+  host: 'none', kind: 'snapshot', contentPlacement: 'configuration',
+  observe: 'Rerender the mounted component, then invoke its original callback. Identity stays yes, including after Reset clears the rerender and invocation counts.',
+};
 ```

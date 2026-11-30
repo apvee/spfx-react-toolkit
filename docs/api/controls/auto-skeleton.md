@@ -42,12 +42,16 @@ import { AutoSkeleton } from '@apvee/spfx-react-toolkit/controls/auto-skeleton';
 ```tsx
 import * as React from 'react';
 import { AutoSkeleton } from '@apvee/spfx-react-toolkit';
+
 const isLoading = true;
 const photoUrl = '/images/profile.png';
 const name = 'Ada';
 <AutoSkeleton loading={isLoading} animation="pulse">
-  <section><img data-skeleton-shape="circle" src={photoUrl} alt="" /><p>{name}</p></section>
-</AutoSkeleton>
+  <section>
+    <img data-skeleton-shape="circle" src={photoUrl} alt="" />
+    <p>{name}</p>
+  </section>
+</AutoSkeleton>;
 ```
 
 #### Static placeholders
@@ -136,7 +140,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/auto-skeleton/auto-skeleton.tsx:78](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/auto-skeleton/auto-skeleton.tsx#L78)
+[packages/spfx-react-toolkit/src/controls/auto-skeleton/auto-skeleton.tsx:205](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/auto-skeleton/auto-skeleton.tsx#L205)
 
 ## AutoSkeletonProps
 

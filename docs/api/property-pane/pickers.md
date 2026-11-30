@@ -46,18 +46,35 @@ import type { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { PropertyPaneContentTypePicker } from '@apvee/spfx-react-toolkit/property-pane/pickers';
 import type { ContentTypePickerValue } from '@apvee/spfx-react-toolkit/controls/pickers';
 
-interface Properties { values?: ContentTypePickerValue[]; }
+interface Properties {
+  values?: ContentTypePickerValue[];
+}
 export default class SelectionWebPart extends BaseClientSideWebPart<Properties> {
   public render(): void {
     this.domElement.textContent = `${this.properties.values?.length ?? 0} saved references`;
   }
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
-    return { pages: [{ groups: [{ groupName: 'Selection', groupFields: [
-      PropertyPaneContentTypePicker('values', {
-        instance: this, key: 'content-type-field', value: this.properties.values ?? [],
-        label: 'Content types', scope: 'list', list: 'Projects',
-      }),
-    ] }] }] };
+    return {
+      pages: [
+        {
+          groups: [
+            {
+              groupName: 'Selection',
+              groupFields: [
+                PropertyPaneContentTypePicker('values', {
+                  instance: this,
+                  key: 'content-type-field',
+                  value: this.properties.values ?? [],
+                  label: 'Content types',
+                  scope: 'list',
+                  list: 'Projects'
+                })
+              ]
+            }
+          ]
+        }
+      ]
+    };
   }
 }
 ```
@@ -113,7 +130,7 @@ Native custom field for `groupFields`; the latest SPFx change callback receives 
 
 ### Source
 
-[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-content-type-picker.ts:55](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-content-type-picker.ts#L55)
+[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-content-type-picker.ts:191](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-content-type-picker.ts#L191)
 
 ## PropertyPaneFieldPicker
 
@@ -153,18 +170,34 @@ import type { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { PropertyPaneFieldPicker } from '@apvee/spfx-react-toolkit/property-pane/pickers';
 import type { FieldPickerValue } from '@apvee/spfx-react-toolkit/controls/pickers';
 
-interface Properties { values?: FieldPickerValue[]; }
+interface Properties {
+  values?: FieldPickerValue[];
+}
 export default class SelectionWebPart extends BaseClientSideWebPart<Properties> {
   public render(): void {
     this.domElement.textContent = `${this.properties.values?.length ?? 0} saved references`;
   }
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
-    return { pages: [{ groups: [{ groupName: 'Selection', groupFields: [
-      PropertyPaneFieldPicker('values', {
-        instance: this, key: 'field-field', value: this.properties.values ?? [],
-        label: 'Fields', list: 'Projects',
-      }),
-    ] }] }] };
+    return {
+      pages: [
+        {
+          groups: [
+            {
+              groupName: 'Selection',
+              groupFields: [
+                PropertyPaneFieldPicker('values', {
+                  instance: this,
+                  key: 'field-field',
+                  value: this.properties.values ?? [],
+                  label: 'Fields',
+                  list: 'Projects'
+                })
+              ]
+            }
+          ]
+        }
+      ]
+    };
   }
 }
 ```
@@ -212,7 +245,7 @@ Native custom field for `groupFields`; the latest SPFx change callback receives 
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-field-picker.ts:53](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-field-picker.ts#L53)
+[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-field-picker.ts:198](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-field-picker.ts#L198)
 
 ## PropertyPaneListItemPicker
 
@@ -252,18 +285,35 @@ import type { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { PropertyPaneListItemPicker } from '@apvee/spfx-react-toolkit/property-pane/pickers';
 import type { ListItemPickerValue } from '@apvee/spfx-react-toolkit/controls/pickers';
 
-interface Properties { values?: ListItemPickerValue[]; }
+interface Properties {
+  values?: ListItemPickerValue[];
+}
 export default class SelectionWebPart extends BaseClientSideWebPart<Properties> {
   public render(): void {
     this.domElement.textContent = `${this.properties.values?.length ?? 0} saved references`;
   }
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
-    return { pages: [{ groups: [{ groupName: 'Selection', groupFields: [
-      PropertyPaneListItemPicker('values', {
-        instance: this, key: 'list-item-field', value: this.properties.values ?? [],
-        label: 'Items', list: 'Projects', textField: 'Title',
-      }),
-    ] }] }] };
+    return {
+      pages: [
+        {
+          groups: [
+            {
+              groupName: 'Selection',
+              groupFields: [
+                PropertyPaneListItemPicker('values', {
+                  instance: this,
+                  key: 'list-item-field',
+                  value: this.properties.values ?? [],
+                  label: 'Items',
+                  list: 'Projects',
+                  textField: 'Title'
+                })
+              ]
+            }
+          ]
+        }
+      ]
+    };
   }
 }
 ```
@@ -317,7 +367,7 @@ Native custom field for `groupFields`; the latest SPFx change callback receives 
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-list-item-picker.ts:53](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-list-item-picker.ts#L53)
+[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-list-item-picker.ts:201](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-list-item-picker.ts#L201)
 
 ## PropertyPaneListPicker
 
@@ -357,18 +407,33 @@ import type { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { PropertyPaneListPicker } from '@apvee/spfx-react-toolkit/property-pane/pickers';
 import type { ListPickerValue } from '@apvee/spfx-react-toolkit/controls/pickers';
 
-interface Properties { values?: ListPickerValue[]; }
+interface Properties {
+  values?: ListPickerValue[];
+}
 export default class SelectionWebPart extends BaseClientSideWebPart<Properties> {
   public render(): void {
     this.domElement.textContent = `${this.properties.values?.length ?? 0} saved references`;
   }
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
-    return { pages: [{ groups: [{ groupName: 'Selection', groupFields: [
-      PropertyPaneListPicker('values', {
-        instance: this, key: 'list-field', value: this.properties.values ?? [],
-        label: 'List',
-      }),
-    ] }] }] };
+    return {
+      pages: [
+        {
+          groups: [
+            {
+              groupName: 'Selection',
+              groupFields: [
+                PropertyPaneListPicker('values', {
+                  instance: this,
+                  key: 'list-field',
+                  value: this.properties.values ?? [],
+                  label: 'List'
+                })
+              ]
+            }
+          ]
+        }
+      ]
+    };
   }
 }
 ```
@@ -416,7 +481,7 @@ Native custom field for `groupFields`; the latest SPFx change callback receives 
 
 ### Source (4)
 
-[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-list-picker.ts:53](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-list-picker.ts#L53)
+[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-list-picker.ts:187](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-list-picker.ts#L187)
 
 ## DistributiveOmit
 
@@ -600,18 +665,33 @@ import type { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { PropertyPanePrincipalPicker } from '@apvee/spfx-react-toolkit/property-pane/pickers';
 import type { PrincipalPickerValue } from '@apvee/spfx-react-toolkit/controls/pickers';
 
-interface Properties { values?: PrincipalPickerValue[]; }
+interface Properties {
+  values?: PrincipalPickerValue[];
+}
 export default class SelectionWebPart extends BaseClientSideWebPart<Properties> {
   public render(): void {
     this.domElement.textContent = `${this.properties.values?.length ?? 0} saved references`;
   }
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
-    return { pages: [{ groups: [{ groupName: 'Selection', groupFields: [
-      PropertyPanePrincipalPicker('values', {
-        instance: this, key: 'principal-field', value: this.properties.values ?? [],
-        label: 'People',
-      }),
-    ] }] }] };
+    return {
+      pages: [
+        {
+          groups: [
+            {
+              groupName: 'Selection',
+              groupFields: [
+                PropertyPanePrincipalPicker('values', {
+                  instance: this,
+                  key: 'principal-field',
+                  value: this.properties.values ?? [],
+                  label: 'People'
+                })
+              ]
+            }
+          ]
+        }
+      ]
+    };
   }
 }
 ```
@@ -667,7 +747,7 @@ Native custom field for `groupFields`; the latest SPFx change callback receives 
 
 ### Source (8)
 
-[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-principal-picker.ts:53](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-principal-picker.ts#L53)
+[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-principal-picker.ts:190](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-principal-picker.ts#L190)
 
 ## PropertyPaneSitePicker
 
@@ -707,18 +787,33 @@ import type { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { PropertyPaneSitePicker } from '@apvee/spfx-react-toolkit/property-pane/pickers';
 import type { SitePickerValue } from '@apvee/spfx-react-toolkit/controls/pickers';
 
-interface Properties { values?: SitePickerValue[]; }
+interface Properties {
+  values?: SitePickerValue[];
+}
 export default class SelectionWebPart extends BaseClientSideWebPart<Properties> {
   public render(): void {
     this.domElement.textContent = `${this.properties.values?.length ?? 0} saved references`;
   }
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
-    return { pages: [{ groups: [{ groupName: 'Selection', groupFields: [
-      PropertyPaneSitePicker('values', {
-        instance: this, key: 'site-field', value: this.properties.values ?? [],
-        label: 'Site',
-      }),
-    ] }] }] };
+    return {
+      pages: [
+        {
+          groups: [
+            {
+              groupName: 'Selection',
+              groupFields: [
+                PropertyPaneSitePicker('values', {
+                  instance: this,
+                  key: 'site-field',
+                  value: this.properties.values ?? [],
+                  label: 'Site'
+                })
+              ]
+            }
+          ]
+        }
+      ]
+    };
   }
 }
 ```
@@ -821,7 +916,7 @@ Native custom field for `groupFields`; the latest SPFx change callback receives 
 
 ### Source (9)
 
-[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-site-picker.ts:108](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-site-picker.ts#L108)
+[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-site-picker.ts:686](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-site-picker.ts#L686)
 
 ## PropertyPaneViewPicker
 
@@ -861,18 +956,34 @@ import type { IPropertyPaneConfiguration } from '@microsoft/sp-property-pane';
 import { PropertyPaneViewPicker } from '@apvee/spfx-react-toolkit/property-pane/pickers';
 import type { ViewPickerValue } from '@apvee/spfx-react-toolkit/controls/pickers';
 
-interface Properties { values?: ViewPickerValue[]; }
+interface Properties {
+  values?: ViewPickerValue[];
+}
 export default class SelectionWebPart extends BaseClientSideWebPart<Properties> {
   public render(): void {
     this.domElement.textContent = `${this.properties.values?.length ?? 0} saved references`;
   }
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
-    return { pages: [{ groups: [{ groupName: 'Selection', groupFields: [
-      PropertyPaneViewPicker('values', {
-        instance: this, key: 'view-field', value: this.properties.values ?? [],
-        label: 'Views', list: 'Projects',
-      }),
-    ] }] }] };
+    return {
+      pages: [
+        {
+          groups: [
+            {
+              groupName: 'Selection',
+              groupFields: [
+                PropertyPaneViewPicker('values', {
+                  instance: this,
+                  key: 'view-field',
+                  value: this.properties.values ?? [],
+                  label: 'Views',
+                  list: 'Projects'
+                })
+              ]
+            }
+          ]
+        }
+      ]
+    };
   }
 }
 ```
@@ -920,4 +1031,4 @@ Native custom field for `groupFields`; the latest SPFx change callback receives 
 
 ### Source (10)
 
-[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-view-picker.ts:53](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-view-picker.ts#L53)
+[packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-view-picker.ts:196](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/property-pane/pickers/property-pane-view-picker.ts#L196)

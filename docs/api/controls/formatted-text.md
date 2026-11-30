@@ -41,9 +41,10 @@ import { FormattedText } from '@apvee/spfx-react-toolkit/controls/formatted-text
 ```tsx
 import * as React from 'react';
 import { FormattedText } from '@apvee/spfx-react-toolkit';
+
 <FormattedText as="h2" variant="title2" maxLines={2}>
   Read the **updates** in [documentation](./docs).
-</FormattedText>
+</FormattedText>;
 ```
 
 #### Mixed content in a fragment
@@ -104,7 +105,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/formatted-text/formatted-text.tsx:60](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/formatted-text/formatted-text.tsx#L60)
+[packages/spfx-react-toolkit/src/controls/formatted-text/formatted-text.tsx:190](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/formatted-text/formatted-text.tsx#L190)
 
 ## FormattedTextProps
 

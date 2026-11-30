@@ -1,9 +1,9 @@
 const path = require('node:path');
 
-async function cardinality(panel, check, label, selector) {
+async function cardinality(panel, check, label, selector, placement = 'subject') {
   await check(`${label}: one section`, await panel.locator('[data-demo-section]').count(), 1);
   await check(`${label}: one configuration`, await panel.locator('[data-demo-configuration]').count(), 1);
-  await check(`${label}: one subject`, await panel.locator('[data-demo-subject]').count(), 1);
+  await check(`${label}: one principal region`, await panel.locator(placement === 'configuration' ? '[data-demo-result]' : '[data-demo-subject]').count(), 1);
   if (selector) await check(`${label}: one control`, await panel.locator(selector).count(), 1);
 }
 async function diagnostics(panel) {
@@ -87,8 +87,10 @@ async function formProduct(page, { url, check }) {
   await check('form return to edited adapter resets only target domain', (await live()).quantity, 2);
   await check('form reset retains independent text draft', (await live()).notes, 'Compatibile');
   await check('form reset retains common title draft', await reference.inputValue(), 'Draft conservato');
-  for (const family of ['object','array','schema','dynamic','rules']) {
-    await select('mode').selectOption(family); await cardinality(panel, check, `form ${family}`, 'form');
+  for (const family of ['object','array','rules','schema','dynamic']) {
+    if (family === 'schema' || family === 'dynamic') {
+      await page.goto(`${url}/?form-only=1&product-demo=1&form-scenario=${family}`); await panel.waitFor(); await diagnostics(panel);
+    } else await select('mode').selectOption(family); await cardinality(panel, check, `form ${family}`, 'form');
     if (family === 'object') { await panel.getByRole('textbox', { name: 'Owner', exact: true }).fill('Ada Rossi'); await check('form object writes nested model', (await live()).customer.name, 'Ada Rossi'); }
     if (family === 'array') { await panel.getByRole('textbox', { name: 'Activity name 1', exact: true }).fill('Analisi'); await check('form array writes nested model', (await live()).lines[0].code, 'Analisi'); }
     if (family === 'schema' || family === 'dynamic') {
@@ -105,7 +107,7 @@ async function formProduct(page, { url, check }) {
         const countBefore = await panel.locator('[data-form-demo="status"]').textContent();
         await activeInput.fill('invalid'); await panel.locator('[data-form-demo="submit"]').click();
         await check('form schema invalid quantity blocks callback', (await panel.locator('[data-form-demo="status"]').textContent()).match(/Saves: \d+/)[0], countBefore.match(/Saves: \d+/)[0]);
-        await check('form schema current invalid quantity error', (await panel.locator('[data-form-demo="schema-errors"]').textContent()).includes('Enter a finite number'), true);
+        await check('form schema current invalid quantity error', (await panel.locator('[data-form-demo="errors"]').textContent()).includes('Enter a finite number'), true);
       }
       await panel.locator('[data-form-demo="new-record"]').click();
       await check(`form ${family} load changes actual current model`, await activeInput.inputValue(), family === 'schema' ? '12' : 'Annual report');
@@ -113,7 +115,8 @@ async function formProduct(page, { url, check }) {
       await activeInput.fill(family === 'schema' ? '24' : 'Report pending');
       await panel.getByRole('checkbox', { name: 'Complete save manually', exact: true }).check();
       await panel.locator('[data-form-demo="submit"]').click();
-      await check(`form ${family} pending locks family selector`, await select('mode').isDisabled(), true);
+      await check(`form ${family} pending disables native submit`, await panel.locator('[data-form-demo="submit"]').isDisabled(), true);
+      await check(`form ${family} pending disables native reset`, await panel.locator('[data-form-demo="reset"]').isDisabled(), true);
       await panel.locator('[data-form-demo="complete-save"]').click();
       await check(`form ${family} pending completed output`, JSON.parse(await panel.locator('[data-form-demo="saved"]').textContent()), family === 'schema' ? { quantity: 24 } : { dynamic: 'Report pending' });
       await panel.getByRole('checkbox', { name: 'Complete save manually', exact: true }).uncheck();
@@ -130,7 +133,7 @@ async function dataGridProduct(page, { url, check }) {
   // Toolkit status/error surfaces belong to the subject and may replace the native grid.
   const subject = panel.locator('[data-demo-subject]');
   for (const api of ['typed','descriptors','dynamic']) {
-    await panel.locator('#dg-api').selectOption(api);
+    await page.goto(`${url}/?data-grid-only=1&product-demo=1&grid-scenario=${api}`); await panel.waitFor(); await diagnostics(panel);
     for (const preset of api === 'typed' ? ['overview','dates','team','metrics','custom'] : ['overview']) {
       if (api === 'typed') await panel.locator('#dg-preset').selectOption(preset);
       await cardinality(panel, check, `grid ${api} ${preset}`, '[role=grid]');
@@ -144,6 +147,13 @@ async function dataGridProduct(page, { url, check }) {
         if (preset === 'custom') { await grid.locator('[data-custom-row=a]').click(); await check('grid custom cell owns live state', await grid.locator('[data-custom-row=a]').textContent(), 'Custom 1'); }
       }
     }
+    const expectedId = api === 'dynamic' ? 'valid' : 'a';
+    await panel.locator('#dg-selection-mode').selectOption('multiselect'); await grid.getByRole('checkbox').nth(1).check();
+    await check(`grid ${api} native selection retains original and off-page IDs`, JSON.parse(await panel.locator('#dg-selection').textContent()).sort(), [expectedId, 'off-page'].sort());
+    await panel.locator('#dg-selection-mode').selectOption('none');
+    const activeCell = grid.locator('[data-grid-row-id]').first().locator('[role=gridcell]').first(); await activeCell.focus(); await activeCell.press('Enter');
+    await check(`grid ${api} native cell Enter activates original ID`, JSON.parse(await panel.locator('#dg-activation-output').textContent()), { rowId: expectedId });
+    await panel.locator('#dg-selection-mode').selectOption('multiselect');
   }
   await check('grid dynamic reports active rows', (await panel.locator('[role=status]').first().textContent()).includes('Rows: 3'), true);
   await check('grid dynamic hides typed sort and trend commands', await panel.locator('#dg-apply-sort,#dg-update-sparkline,#dg-color').count(), 0);
@@ -169,7 +179,7 @@ async function dataGridProduct(page, { url, check }) {
   await check('grid dynamic custom no-results slot visible', await subject.getByRole('status').filter({ hasText: /^Consumer-owned no-results slot$/ }).isVisible(), true);
   await check('grid dynamic custom no-results slot', await subject.getByRole('status').filter({ hasText: /^Consumer-owned no-results slot$/ }).count(), 1);
   await panel.getByRole('checkbox', { name: 'Empty rows', exact: true }).uncheck(); await panel.getByRole('checkbox', { name: 'Custom empty and no-results slots', exact: true }).uncheck(); await panel.locator('#dg-empty-state').selectOption('empty');
-  await panel.locator('#dg-api').selectOption('typed'); await panel.locator('#dg-preset').selectOption('overview');
+  await page.goto(`${url}/?data-grid-only=1&product-demo=1&grid-scenario=typed`); await panel.waitFor(); await diagnostics(panel);
   await grid.getByRole('checkbox').nth(1).check(); await check('grid selection actual intent', JSON.parse(await panel.locator('#dg-selection').textContent()).includes('a'), true);
   await grid.getByRole('button', { name: 'Open report', exact: true }).first().click(); await check('grid actual record action', JSON.parse(await panel.locator('#dg-action').textContent()), { rowId: 'a', actionId: 'review' });
   await panel.getByRole('checkbox', { name: 'Loading', exact: true }).check(); await cardinality(panel, check, 'grid pending', '[role=grid]'); await panel.getByRole('checkbox', { name: 'Loading', exact: true }).uncheck();
@@ -194,9 +204,9 @@ async function stageProduct(page, { url, check }) {
     });
   };
   for (const mode of ['dialog','drawer','popover']) {
-    await panel.locator('select[data-stage-demo="mode"]').selectOption(mode); await cardinality(panel, check, `stage ${mode}`);
+    await panel.locator('select[data-stage-demo="mode"]').selectOption(mode); await cardinality(panel, check, `stage ${mode}`, undefined, 'configuration');
     await panel.locator('[data-stage-demo="trigger"]').click(); const surface = page.locator('[data-stage-demo="surface"]:visible'); await surface.waitFor();
-    await check(`stage ${mode} one form`, await surface.locator('form').count(), 1); await check(`stage ${mode} two fields`, await surface.locator('input').count(), 2);
+    await check(`stage ${mode} one form`, await surface.locator('form').count(), 1); await check(`stage ${mode} two fields`, await surface.locator('input:not([data-stage-demo=surface-note])').count(), 2);
     await check(`stage ${mode} presentation locked`, await panel.locator('select[data-stage-demo="mode"]').isDisabled(), true);
     await surface.locator('[name="name"]').fill(`Draft ${mode}`); await surface.locator('[data-stage-demo="save"]').click();
     await check(`stage ${mode} actual save`, (await panel.locator('[data-stage-demo="status"]').textContent()).includes(`Saved Draft ${mode}`), true);

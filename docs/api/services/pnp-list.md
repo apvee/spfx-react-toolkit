@@ -986,4 +986,4 @@ Contract: see [SPFxPnPListService.updateBatch](pnp-list.md#spfxpnplistservice).
 
 ### Source (17)
 
-[packages/spfx-react-toolkit/src/services/spfx-pnp-list.service.ts:406](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-pnp-list.service.ts#L406)
+[packages/spfx-react-toolkit/src/services/spfx-pnp-list.service.ts:513](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-pnp-list.service.ts#L513)

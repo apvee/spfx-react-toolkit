@@ -71,6 +71,8 @@ import { useSPFxDisplayMode } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (2)
 
+#### Read DisplayMode metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxDisplayMode } from '@apvee/spfx-react-toolkit';
@@ -111,7 +113,7 @@ Current host mode and Read/Edit boolean flags.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxDisplayMode.ts:59](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxDisplayMode.ts#L59)
+[packages/spfx-react-toolkit/src/hooks/useSPFxDisplayMode.ts:81](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxDisplayMode.ts#L81)
 
 ## useSPFxIsEdit
 
@@ -133,6 +135,8 @@ import { useSPFxIsEdit } from '@apvee/spfx-react-toolkit/hooks';
 - Error when no host-specific SPFx provider is present.
 
 ### Examples (3)
+
+#### Read IsEdit metadata
 
 ```tsx
 import * as React from 'react';
@@ -170,7 +174,7 @@ true
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxDisplayMode.ts:94](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxDisplayMode.ts#L94)
+[packages/spfx-react-toolkit/src/hooks/useSPFxDisplayMode.ts:136](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxDisplayMode.ts#L136)
 
 ## SPFxPropertiesInfo
 
@@ -359,15 +363,26 @@ import { useSPFxProperties } from '@apvee/spfx-react-toolkit/hooks';
 import * as React from 'react';
 import { useSPFxProperties } from '@apvee/spfx-react-toolkit';
 
-interface MyProperties { title: string; description: string; }
+interface MyProperties {
+  title: string;
+  description: string;
+}
 
 function RenameButton() {
   const { properties, updateProperties } = useSPFxProperties<MyProperties>();
-  return <button onClick={() => updateProperties(previous => ({
-    ...previous,
-    title: `${previous?.title ?? ''} Updated`,
-    description: previous?.description ?? ''
-  }))}>{properties?.title ?? 'Rename'}</button>;
+  return (
+    <button
+      onClick={() =>
+        updateProperties(previous => ({
+          ...previous,
+          title: `${previous?.title ?? ''} Updated`,
+          description: previous?.description ?? ''
+        }))
+      }
+    >
+      {properties?.title ?? 'Rename'}
+    </button>
+  );
 }
 ```
 
@@ -523,4 +538,4 @@ Contract: see [SPFxPropertiesInfo.updateProperties](properties.md#spfxproperties
 
 ### Source (8)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxProperties.ts:185](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxProperties.ts#L185)
+[packages/spfx-react-toolkit/src/hooks/useSPFxProperties.ts:263](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxProperties.ts#L263)

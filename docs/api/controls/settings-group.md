@@ -31,11 +31,18 @@ import { SettingsGroup } from '@apvee/spfx-react-toolkit/controls/settings-group
 
 ### Examples
 
+#### Compose visible notification settings
+
 ```tsx
 import * as React from 'react';
 import { SettingsGroup } from '@apvee/spfx-react-toolkit';
 import { Switch } from '@fluentui/react-components';
-<SettingsGroup title="Notifications"><SettingsGroup.Item title="Email"><Switch aria-label="Email alerts" /></SettingsGroup.Item></SettingsGroup>
+
+<SettingsGroup title="Notifications">
+  <SettingsGroup.Item title="Email">
+    <Switch aria-label="Email alerts" />
+  </SettingsGroup.Item>
+</SettingsGroup>;
 ```
 
 ### Signatures
@@ -108,7 +115,7 @@ A native div row preserving caller controls and their state.
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/settings-group/settings-group.tsx:146](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/settings-group/settings-group.tsx#L146)
+[packages/spfx-react-toolkit/src/controls/settings-group/settings-group.tsx:238](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/settings-group/settings-group.tsx#L238)
 
 ## SettingsGroup.Item
 
@@ -186,7 +193,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/controls/settings-group/settings-group.tsx:159](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/settings-group/settings-group.tsx#L159)
+[packages/spfx-react-toolkit/src/controls/settings-group/settings-group.tsx:251](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/settings-group/settings-group.tsx#L251)
 
 ## SettingsGroupHeadingLevel
 

@@ -224,4 +224,4 @@ Contract: see [SPFxTenantPropertyService.get](tenant-property.md#spfxtenantprope
 
 ### Source (4)
 
-[packages/spfx-react-toolkit/src/services/spfx-tenant-property.service.ts:105](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-tenant-property.service.ts#L105)
+[packages/spfx-react-toolkit/src/services/spfx-tenant-property.service.ts:174](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-tenant-property.service.ts#L174)

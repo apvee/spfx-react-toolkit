@@ -64,6 +64,8 @@ import { useSPFxCorrelationInfo } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (2)
 
+#### Read CorrelationInfo metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxCorrelationInfo } from '@apvee/spfx-react-toolkit';
@@ -97,7 +99,7 @@ Correlation and tenant identifier strings, each undefined when unavailable.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxCorrelationInfo.ts:56](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxCorrelationInfo.ts#L56)
+[packages/spfx-react-toolkit/src/hooks/useSPFxCorrelationInfo.ts:76](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxCorrelationInfo.ts#L76)
 
 ## LogEntry
 
@@ -542,7 +544,7 @@ Contract: see [SPFxLoggerInfo.warn](performance.md#spfxloggerinfo).
 
 ### Source (10)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxLogger.ts:191](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxLogger.ts#L191)
+[packages/spfx-react-toolkit/src/hooks/useSPFxLogger.ts:253](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxLogger.ts#L253)
 
 ## useSPFxLogger.handler
 
@@ -570,7 +572,7 @@ No value; asynchronous completion is not observed.
 
 ### Source (11)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxLogger.ts:196](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxLogger.ts#L196)
+[packages/spfx-react-toolkit/src/hooks/useSPFxLogger.ts:258](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxLogger.ts#L258)
 
 ## SPFxPerfResult
 
@@ -930,6 +932,8 @@ import { useSPFxPerformance } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (9)
 
+#### Measure a requested data load
+
 ```tsx
 import * as React from 'react';
 import { useSPFxPerformance } from '@apvee/spfx-react-toolkit';
@@ -954,11 +958,15 @@ function MyComponent() {
       setPending(false);
     }
   };
-  return <>
-    <button disabled={pending} onClick={() => void run()}>Load data</button>
-    {failure && <span role="alert">{failure}</span>}
-    <pre>{JSON.stringify(result)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={pending} onClick={() => void run()}>
+        Load data
+      </button>
+      {failure && <span role="alert">{failure}</span>}
+      <pre>{JSON.stringify(result)}</pre>
+    </>
+  );
 }
 ```
 
@@ -1004,4 +1012,4 @@ Contract: see [SPFxPerformanceInfo.time](performance.md#spfxperformanceinfo).
 
 ### Source (18)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPerformance.ts:193](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPerformance.ts#L193)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPerformance.ts:289](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPerformance.ts#L289)

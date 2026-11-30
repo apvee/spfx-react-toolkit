@@ -664,8 +664,9 @@ import { createSPFxConfigurationStoreService } from '@apvee/spfx-react-toolkit';
 
 async function exampleUsage(context: WebPartContext) {
   const store = createSPFxConfigurationStoreService(context.spHttpClient, {
-    mode: 'layered', discoveryWebUrl: context.pageContext.web.absoluteUrl,
-    siteCollectionUrl: context.pageContext.site.absoluteUrl,
+    mode: 'layered',
+    discoveryWebUrl: context.pageContext.web.absoluteUrl,
+    siteCollectionUrl: context.pageContext.site.absoluteUrl
   });
   await store.save('my-app:pageSize', 20, { scope: 'tenant' });
   await store.save('my-app:pageSize', 50, { scope: 'site' });
@@ -752,4 +753,4 @@ Contract: see [SPFxConfigurationStoreService.save](configuration-store.md#spfxco
 
 ### Source (13)
 
-[packages/spfx-react-toolkit/src/services/spfx-configuration-store.service.ts:237](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-configuration-store.service.ts#L237)
+[packages/spfx-react-toolkit/src/services/spfx-configuration-store.service.ts:376](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-configuration-store.service.ts#L376)

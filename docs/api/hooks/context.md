@@ -31,13 +31,19 @@ import { useSPFxContext } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples
 
+#### Read Context metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxContext } from '@apvee/spfx-react-toolkit';
 
 function HostLabel() {
   const { kind, instanceId } = useSPFxContext();
-  return <span>{kind}: {instanceId}</span>;
+  return (
+    <span>
+      {kind}: {instanceId}
+    </span>
+  );
 }
 ```
 
@@ -191,7 +197,7 @@ Nearest provider metadata, including kind, instanceId and the SPFx context refer
 
 ### Source
 
-[packages/spfx-react-toolkit/src/core/context.internal.tsx:50](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/context.internal.tsx#L50)
+[packages/spfx-react-toolkit/src/core/context.internal.tsx:75](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/core/context.internal.tsx#L75)
 
 ## SPFxInstanceInfo
 
@@ -253,13 +259,19 @@ import { useSPFxInstanceInfo } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (5)
 
+#### Read InstanceInfo metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxInstanceInfo } from '@apvee/spfx-react-toolkit';
 
 function InstanceLabel() {
   const { id, kind } = useSPFxInstanceInfo();
-  return <span>{kind}: {id}</span>;
+  return (
+    <span>
+      {kind}: {id}
+    </span>
+  );
 }
 ```
 
@@ -288,7 +300,7 @@ Instance identifier and host discriminator.
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxInstanceInfo.ts:56](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxInstanceInfo.ts#L56)
+[packages/spfx-react-toolkit/src/hooks/useSPFxInstanceInfo.ts:80](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxInstanceInfo.ts#L80)
 
 ## useSPFxPageContext
 
@@ -310,6 +322,8 @@ import { useSPFxPageContext } from '@apvee/spfx-react-toolkit/hooks';
 - Error when no host-specific SPFx provider is present.
 
 ### Examples (6)
+
+#### Read PageContext metadata
 
 ```tsx
 import * as React from 'react';
@@ -337,7 +351,7 @@ The PageContext service instance from the nearest provider scope.
 
 ### Source (4)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPageContext.ts:33](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPageContext.ts#L33)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPageContext.ts:58](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPageContext.ts#L58)
 
 ## SPFxServiceScopeInfo
 
@@ -539,4 +553,4 @@ Contract: see [SPFxServiceScopeInfo.consume](context.md#spfxservicescopeinfo).
 
 ### Source (7)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxServiceScope.ts:99](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxServiceScope.ts#L99)
+[packages/spfx-react-toolkit/src/hooks/useSPFxServiceScope.ts:118](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxServiceScope.ts#L118)

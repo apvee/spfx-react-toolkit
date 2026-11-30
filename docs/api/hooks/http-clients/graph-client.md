@@ -477,4 +477,4 @@ Contract: see [SPFxMSGraphClientInfo.isReady](graph-client.md#spfxmsgraphclienti
 
 ### Source (5)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxMSGraphClient.ts:277](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxMSGraphClient.ts#L277)
+[packages/spfx-react-toolkit/src/hooks/useSPFxMSGraphClient.ts:364](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxMSGraphClient.ts#L364)

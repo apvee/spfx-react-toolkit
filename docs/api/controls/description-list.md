@@ -38,7 +38,8 @@ import { DescriptionList } from '@apvee/spfx-react-toolkit/controls/description-
 ```tsx
 import * as React from 'react';
 import { DescriptionList } from '@apvee/spfx-react-toolkit';
-<DescriptionList items={[{ id: 'owner', label: 'Owner', value: 'Ada Lovelace' }]} />
+
+<DescriptionList items={[{ id: 'owner', label: 'Owner', value: 'Ada Lovelace' }]} />;
 ```
 
 #### Use the nearest named size container
@@ -155,7 +156,7 @@ A grouping div containing one dt and one dd; requires a DescriptionList parent.
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/description-list/description-list.tsx:117](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/description-list/description-list.tsx#L117)
+[packages/spfx-react-toolkit/src/controls/description-list/description-list.tsx:225](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/description-list/description-list.tsx#L225)
 
 ## DescriptionList.Item
 
@@ -233,7 +234,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/controls/description-list/description-list.tsx:130](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/description-list/description-list.tsx#L130)
+[packages/spfx-react-toolkit/src/controls/description-list/description-list.tsx:238](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/description-list/description-list.tsx#L238)
 
 ## DescriptionListBaseProps
 

@@ -149,6 +149,8 @@ import { useSPFxEnvironmentInfo } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (3)
 
+#### Read EnvironmentInfo metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxEnvironmentInfo } from '@apvee/spfx-react-toolkit';
@@ -190,7 +192,7 @@ Primary host category plus URL/workbench and resolved application-host flags.
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxEnvironmentInfo.ts:95](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxEnvironmentInfo.ts#L95)
+[packages/spfx-react-toolkit/src/hooks/useSPFxEnvironmentInfo.ts:121](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxEnvironmentInfo.ts#L121)
 
 ## SPFxLocaleInfo
 
@@ -422,7 +424,7 @@ Locale and regional settings, preserving the original SDK timeZone object
 
 ### Source (6)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxLocaleInfo.ts:190](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxLocaleInfo.ts#L190)
+[packages/spfx-react-toolkit/src/hooks/useSPFxLocaleInfo.ts:219](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxLocaleInfo.ts#L219)
 
 ## SPFxPageType
 
@@ -568,6 +570,8 @@ import { useSPFxPageType } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (9)
 
+#### Read PageType metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxPageType } from '@apvee/spfx-react-toolkit';
@@ -607,7 +611,7 @@ Best-effort page category and category-specific flags.
 
 ### Source (9)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPageType.ts:88](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPageType.ts#L88)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPageType.ts:112](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPageType.ts#L112)
 
 ## SPFxTeamsInfo
 
@@ -716,13 +720,17 @@ import { useSPFxTeams } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (12)
 
+#### Read Teams metadata
+
 ```tsx
 import * as React from 'react';
 import { useSPFxTeams } from '@apvee/spfx-react-toolkit';
 
 function ApplicationTheme() {
   const { supported, theme } = useSPFxTeams();
-  return <span>{supported ? theme ?? 'Theme unavailable' : 'SDK context unavailable'}</span>;
+  return (
+    <span>{supported ? (theme ?? 'Theme unavailable') : 'SDK context unavailable'}</span>
+  );
 }
 ```
 
@@ -750,4 +758,4 @@ SDK readiness, untyped host context and optional normalized application theme.
 
 ### Source (12)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxTeams.ts:78](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxTeams.ts#L78)
+[packages/spfx-react-toolkit/src/hooks/useSPFxTeams.ts:101](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxTeams.ts#L101)

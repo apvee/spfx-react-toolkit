@@ -32,12 +32,21 @@ import { StateMessage } from '@apvee/spfx-react-toolkit/controls/state-message';
 
 ### Examples
 
+#### Explain an empty section
+
 ```tsx
 import * as React from 'react';
 import { StateMessage } from '@apvee/spfx-react-toolkit';
-const clearFilters = (): void => { console.log('Clear filters requested'); };
-<StateMessage preset="empty" title="No results" description="Try **other filters**."
-  primaryAction={{ label: 'Clear filters', onClick: clearFilters }} />
+
+const clearFilters = (): void => {
+  console.log('Clear filters requested');
+};
+<StateMessage
+  preset="empty"
+  title="No results"
+  description="Try **other filters**."
+  primaryAction={{ label: 'Clear filters', onClick: clearFilters }}
+/>;
 ```
 
 ### Signatures
@@ -84,7 +93,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/state-message/state-message.tsx:74](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/state-message/state-message.tsx#L74)
+[packages/spfx-react-toolkit/src/controls/state-message/state-message.tsx:174](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/state-message/state-message.tsx#L174)
 
 ## ActionBase
 

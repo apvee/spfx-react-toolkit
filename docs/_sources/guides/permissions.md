@@ -53,7 +53,11 @@ For current-web scope, an available mask is read through `useSPFxPermissions` wi
 
 `permissions` is undefined during loading, validation/HTTP/payload errors and target replacement. `hasPermission` returns false when the mask is unavailable and otherwise requires every bit in the supplied native `SPPermission`. `isLoading` is false for native-mask success and validation errors. `error` holds only the current failure. A newly allocated object with equivalent scalar values does not repeat requests. Concurrent identical requests may share an inflight promise **only within one provider and matching client/user identity**; completed decisions are not cached and there is no polling or refresh timer. Changing provider, client, user or target immediately discards old asynchronous decisions. In-place host changes still require a React render; the hook does not subscribe independently to every PageContext field.
 
-Requires a matching SPFx provider and its native PageContext/SPHttpClient; it imports no PnP feature registrations. Local behavior/type tests use native boundary doubles and do not establish authenticated SharePoint results. The Context demo includes a staged scoped target and explicit Run/repeat, alongside the unchanged legacy staged URL view. The [SharePointPermissionTrim](../../api/controls/sharepoint-permission-trim.md) sample composes this same hook; [authenticated scoped checks](../development/sharepoint-validation/INDEX.md) remain separate. A permission check is a UI decision; SharePoint remains responsible for authorization.
+Requires a matching SPFx provider and its native PageContext/SPHttpClient; it imports no PnP feature registrations. Local behavior/type tests use native boundary doubles and do not establish authenticated SharePoint results. The source-owned cases below keep separate staged legacy and scoped targets. Draft edits perform no request; explicit Check/Run and repeat mount fresh query attempts. Scalar-equivalent repeats after settlement request fresh masks; concurrent identical native reads may share their pending promise within the same provider/client/user scope. Errors remain distinct from denial, and reset or native identity replacement retires previous display ownership. The [SharePointPermissionTrim](../../api/controls/sharepoint-permission-trim.md) sample composes this same hook; [authenticated scoped checks](../development/sharepoint-validation/INDEX.md) remain separate. A permission check is a UI decision; SharePoint remains responsible for authorization.
+
+<!-- toolkit:include symbol="useSPFxCrossSitePermissions" section="scenario" title="Check staged legacy site web and list permissions" -->
+
+<!-- toolkit:include symbol="useSPFxCrossSitePermissions" section="scenario" title="Check staged web list item and folder permissions" -->
 
 ## Passive delegated checks
 
@@ -115,7 +119,9 @@ Duplicate, wrong-family and detectable fragment-wrapped markers fail closed. Kee
 
 Provider, native client, PageContext/current-user identity and target changes hide previous asynchronous grants during render. Obsolete/unmounted requests cannot restore them. Identical inflight reads may be shared within the matching provider only; settled grants are not cached and there is no polling. Host changes still require a React render. Run/repeat in the sample deliberately changes the trim key to perform a fresh check. UI trimming is advisory; each server operation still needs authorization.
 
-The lazy **Entra Group Trim** sample uses this actual control and native APIs, editable selectors, enum fields, all three branches, a protected counter and effect mount gauge. Local fixtures replace only unavailable transports and do not establish authenticated tenant behavior. See [development verification](../development/INDEX.md) and the [controls index](../../api/INDEX.md#references).
+The source-owned **Stage Entra relationships and observe protected lifetimes** scenario stages exact names/GUIDs, classification, relationship and all/any before Run. It uses the actual control and native APIs, with a real protected counter, caller ref and mount/cleanup observations. Drafts and Reset start no checks; Run repeats a settled check. Local native doubles establish control behavior, while [authenticated host validation](../development/sharepoint-validation/INDEX.md) remains separate.
+
+<!-- toolkit:include symbol="EntraGroupTrim" section="scenario" title="Stage Entra relationships and observe protected lifetimes" -->
 
 `EntraGroupTrimBranchProps` describes each structural marker. `EntraGroupTrimProps` describes the control.
 
@@ -129,7 +135,9 @@ Graph paging currently accepts HTTPS next links on `graph.microsoft.com` only. N
 
 Requires a matching SPFx provider and native SPHttpClient. Reads the selected web's current-user site-local ID and direct users for every selected site group across all pages. This does not expand Entra principals nested in SharePoint groups and does not query a transitive directory membership. Exact names use escaped Title filters, local exact equality and all-page ambiguity checks. Missing or ambiguous groups, invalid IDs, HTTP/payload/paging failures are errors; an earlier positive membership cannot hide a later failure. Remote-web IDs belong to that web's site collection.
 
-The lazy **SharePoint Group Trim** sample uses this actual control and native APIs, editable selectors, enum fields, all three branches, a protected counter and effect mount gauge. Local fixtures replace only unavailable transports and do not establish authenticated tenant behavior. See [development verification](../development/INDEX.md) and the [controls index](../../api/INDEX.md#references).
+Stage exact names or numeric IDs, semicolon-separated selections, current or explicit web and all/any matching, then Run. Draft edits retain the applied decision and protected counter. A settled repeat checks again; Reset restores idle without replacing the editor or starting membership reads. Local native-boundary tests and authenticated SharePoint validation remain separate; see [development verification](../development/INDEX.md).
+
+<!-- toolkit:include symbol="SharePointGroupTrim" section="scenario" title="Stage direct SharePoint group membership and observe protected lifetimes" -->
 
 `SharePointGroupTrimBranchProps` describes each structural marker. `SharePointGroupTrimProps` describes the control.
 
@@ -143,11 +151,15 @@ The lazy **SharePoint Group Trim** sample uses this actual control and native AP
 
 Available current-web masks use `useSPFxPermissions` without REST and inherit PageContext freshness. A missing mask or remote web uses native SPHttpClient. Scoped resources read their own effective permissions, not unrelated masks. HTTP/payload failures produce ErrorFallback with no partial grants. Requires a matching SPFx provider and its native PageContext/SPHttpClient; no PnP registrations are required.
 
-The lazy **SharePoint Permission Trim** sample uses this actual control and native APIs, editable selectors, enum fields, all three branches, a protected counter and effect mount gauge. Local fixtures replace only unavailable transports and do not establish authenticated tenant behavior. See [development verification](../development/INDEX.md) and the [controls index](../../api/INDEX.md#references).
+Stage current or explicit web/list/item/folder targets, native permission values and all/any matching, then Run. Draft edits retain the applied decision and actual protected counter. Repeating a settled check creates a new attempt; pending equivalent reads may share only within the matching provider. Reset retires the check, clears observations and restores idle without replacing the editor. Local native-boundary tests and authenticated SharePoint validation remain separate.
+
+<!-- toolkit:include symbol="SharePointPermissionTrim" section="scenario" title="Stage resource permissions and observe protected lifetimes" -->
 
 ### AND composition
 
-Nest actual trims to require both decisions. The inner check mounts only when the outer check allows, so an outer denial/error does not start the inner request. The Permission Trim sample includes this selectable composition. Its nested Entra check additionally needs the native Graph client and approved User.Read/GroupMember.Read.All access.
+Nest actual trims to require both decisions. The inner check mounts only when the outer check allows, so an outer denial/error does not start the inner request. The separate source-owned AND case retains the complete staged resource editor and names its outer and inner branches. Its nested Entra check additionally needs the native Graph client and approved User.Read/GroupMember.Read.All access.
+
+<!-- toolkit:include symbol="SharePointPermissionTrim" section="scenario" title="Compose permission and Entra checks with nested AND" -->
 
 `SharePointPermissionTrimBranchProps` describes each structural marker. `SharePointPermissionTrimProps` describes the control.
 

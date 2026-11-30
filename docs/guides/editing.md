@@ -66,9 +66,11 @@ Render this content under an initialized matching SPFx provider, for example [We
 
 ### Observable sample and verification
 
-The lazy `editable-text` tab (`spfx-demo-editable-text`) consumes compiled library exports. It mounts one controlled subject under DemoCard, with all/paragraph/headings/H2–H4 presets, Read/Edit, H2/fallback/empty commands and separate raw stored input versus actual visible policy projection. The editor dictionary selector and last callback are in initially collapsed diagnostics; the selector changes per-instance labels rather than the native SPFx culture. Presets preserve the root; a Read transition ends only that editor session. The separate `tests/fixtures/demo-control-isolation/editable-text-regressions.tsx` accepts a real SPFx web part instance and places two independently controlled policies beside the Shell-owned title.
+Choose **Controlli → EditableText → Edit a controlled block with policy and dictionaries** in the generated explorer. The source-owned scenario consumes compiled library exports and mounts one controlled subject under DemoCard. It retains all/paragraph/headings/H2–H4 policies, Read/Edit, H2/fallback/empty commands and separate stored input versus actual visible policy projection. The complete caller-owned Italian dictionary and partial Project labels live in the portable source recipe; native resource module setup remains required even with complete overrides. Dictionaries and the last callback appear in initially collapsed diagnostics.
 
-Automated DOM tests exercise the pure React panel and real control; compilation and local tests do not establish authenticated SharePoint behavior. See [SharePoint validation](../development/sharepoint-validation/INDEX.md) for pending host, keyboard, IME and document-boundary checks.
+Policy and dictionary changes retain the root and live editor, without normalizing the stored input or emitting a callback. Read ends the body editor session. Reset restores the H2/Read baseline and rejects pending composition flushed by the discarded session. The surrounding Shell title owns a separate editor; an Edit host may already have loaded the shared engine even while this body remains Read.
+
+The separate `tests/fixtures/demo-control-isolation/editable-text-regressions.tsx` retains two independently controlled policies beside the Shell-owned title, native class/style/ref/event forwarding and localized command isolation. DOM tests execute the actual generated source and real editor. Local compilation/tests and fixture builds do not establish native browser focus, physical IME, assistive technology or authenticated SharePoint behavior. See [SharePoint validation](../development/sharepoint-validation/INDEX.md).
 
 ## Web part title authority and editing
 
@@ -142,7 +144,19 @@ The visible Edit title lazily requests the editor. Loading keeps the read title 
 
 The actual sample root uses the shell, manifest defaults, searchable metadata and a show-title pane toggle. Its lazy **WebPartShell** panel makes appearance, Card size, title position, surfaces/padding, inherited host theme/direction, property replacement and visibility observable. Its note/counter show retained body state or the documented structural reset. After hiding the header action, restore visibility using the body Show title switch or existing pane toggle. Dedicated browser fixtures cover native ref, event and style forwarding. Build the library before the app and restart an active serve after library changes. See [development checks](../development/verification.md#sample-and-component-checks) and the [authenticated checklist](../development/sharepoint-validation/INDEX.md#focus-input-and-accessibility).
 
-Local Chrome acceptance covers both source and compiled-library fixtures. `scripts/check-title-toolbar-localization-browser.cjs` checks the 50 UI catalogs, color tooltips, instance isolation and narrow/RTL layouts; `scripts/check-title-toolbar-geometry-browser.cjs` checks foreground rendering, whole-title formatting, overflow, themes, forced colors and native 200% zoom. These fixtures mount real providers/hooks with service doubles; composition events use CDP and paste uses a synthetic ClipboardEvent, alongside actual mouse/keyboard interactions. They establish local behavior, not authenticated host save/reload/search, live Teams/Office/Outlook behavior, device IME, touch or screen-reader acceptance. Those checks remain NOT EXECUTED until their own host observations are recorded. Catalog completeness and localized UI bindings do not establish native-speaker certification of the translations.
+Local Chrome checks target both source and compiled-library fixtures. Build matching Shell-only bundles first, then run the dedicated checkers:
+
+```bash
+npm run build:library
+SX_BROWSER_SHELL_ONLY=1 node tests/browser/build/build-sx-browser-fixture.cjs
+STYLES_PANEL_SHELL_ONLY=1 node tests/browser/build/build-styles-panel-browser.cjs
+node tests/browser/check/check-title-toolbar-localization-browser.cjs
+node tests/browser/check/check-title-toolbar-geometry-browser.cjs
+```
+
+Both checkers own allocated loopback servers and accept `PLAYWRIGHT_MODULE_PATH` (default `playwright`). The [localization checker](../../tests/browser/check/check-title-toolbar-localization-browser.cjs) accepts `SX_BROWSER_EXECUTABLE` (default macOS Google Chrome); `TITLE_LOCALIZATION_EVIDENCE` overrides `.docs/maintenance/title-toolbar-localization/browser`. Leave `TITLE_LOCALIZATION_SKIP_CATALOGS` unset for all 50 catalogs. The [geometry checker](../../tests/browser/check/check-title-toolbar-geometry-browser.cjs) uses `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` directly, including disposable native-zoom profiles; `TITLE_TOOLBAR_EVIDENCE` overrides `.docs/maintenance/title-toolbar-localization/geometry`. Leave `TITLE_TOOLBAR_SKIP_LEGACY` and `TITLE_TOOLBAR_RESET_ONLY` unset for its complete scope. Each directory receives `report.json` (including reached checks on failure) and screenshots. Inspect process exit and diagnostics; a partial report is not full acceptance. Rebuild after changes, and follow [fixture prerequisites and evidence policy](../development/verification.md#focused-manual-fixtures).
+
+The localization checker checks the 50 UI catalogs, color tooltips, instance isolation and narrow/RTL layouts; the geometry checker checks foreground rendering, whole-title formatting, overflow, themes, forced colors and native 200% zoom. These fixtures mount real providers/hooks with service doubles; composition events use CDP and paste uses a synthetic ClipboardEvent, alongside actual mouse/keyboard interactions. They establish local behavior, not authenticated host save/reload/search, live Teams/Office/Outlook behavior, device IME, touch or screen-reader acceptance. Those checks remain NOT EXECUTED until their own host observations are recorded. Catalog completeness and localized UI bindings do not establish native-speaker certification of the translations.
 
 ### Header action slot
 
@@ -255,4 +269,298 @@ export function SummaryContent(): React.ReactElement {
     allowedBlocks={['p']} aria-label="Project summary"
     onChange={data => setProperties({ summaryHTML: data.html, summary: data.text })} />;
 }
+```
+
+## Observe the actual Shell presentation lifecycle
+
+The test web part exposes three source-owned **WebPartShell** scenarios under **Controlli**. They receive a presentation port for the existing outer Shell and use its initialized provider; copying them into another host requires the same port shape. They never render a second Shell. Choose **Use Card baseline** explicitly before testing Card retention. Title position, visibility, Card size and changes between non-subtle Card appearances retain the note and counter. Switching between subtle and Card can remount that content; the explorer keeps its group, feature and scenario selection above the Shell.
+
+Presentation presets are explicit commands, so selecting a scenario preserves the current outer presentation. **Ripristina scenario** applies the selected source baseline and resets the local values owned by that scenario. Only **Configure the actual web part Shell** owns title commands and restores the persisted title to `SPFx React Toolkit`, and only on explicit reset in actual native Edit mode. The retention and remount scenarios preserve all persisted title properties in Read and Edit. Mount and selection never reset the title. The configuration scenario provides an always-reachable **Show title** command and moves focus there only when a visible header becomes hidden; mounting an already-hidden title preserves navigation focus.
+
+#### Configure the actual web part Shell
+
+```tsx
+import * as React from 'react';
+import { Button, Field, Select, Switch } from '@fluentui/react-components';
+import { useSPFxProperties, useSPFxDisplayMode, useSPFxFluent9ThemeInfo, type IWebPartShellProperties, type WebPartShellProps } from '@apvee/spfx-react-toolkit';
+
+interface DemoRegions {
+  controls?: React.ReactNode;
+  commands?: React.ReactNode;
+  status?: React.ReactNode;
+  diagnostics?: React.ReactNode;
+  children?: React.ReactNode;
+}
+function standalone(regions: DemoRegions): React.ReactElement {
+  return <div>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</div>;
+}
+interface DemoShellPort {
+  presentation: Required<Pick<WebPartShellProps<IWebPartShellProperties>, 'appearance' | 'size' | 'titlePosition' | 'padding'>> &
+    Pick<WebPartShellProps<IWebPartShellProperties>, 'surface' | 'dir' | 'strings' | 'titleEditorStrings' | 'action'>;
+  updatePresentation(patch: Partial<DemoShellPort['presentation']>): void;
+}
+// This module-level action captures no scenario controller or local state.
+// A chosen action remains actual Shell presentation until explicitly changed.
+function HeaderAction(): React.ReactElement {
+  const { properties, setProperties } = useSPFxProperties<IWebPartShellProperties>();
+  return <Button size="small" data-shell-demo="action" onClick={() => setProperties({ showTitle: !(properties?.showTitle ?? true) })}>
+    {properties?.showTitle === false ? 'Show title' : 'Hide title'}
+  </Button>;
+}
+function actionKind(action: DemoShellPort['presentation']['action']): 'default' | 'ordinary' | 'slot' {
+  if (action === undefined) return 'default';
+  return action && typeof action === 'object' && 'children' in action && typeof action.children === 'function' ? 'slot' : 'ordinary';
+}
+interface DemoProps {
+  render?: (regions: DemoRegions) => React.ReactElement;
+  resetRevision?: number;
+  shell?: DemoShellPort;
+}
+
+// The host supplies its existing Shell and initialized SPFx provider, never a nested Shell.
+export function Demo({ render = standalone, resetRevision = 0, shell }: DemoProps = {}): React.ReactElement {
+  return shell === undefined
+    ? <p>This scenario requires the actual WebPartShell host, its presentation port and initialized SPFx provider.</p>
+    : <ShellContent render={render} resetRevision={resetRevision} shell={shell} />;
+}
+function ShellContent({ render, resetRevision, shell }: {
+  render: (regions: DemoRegions) => React.ReactElement;
+  resetRevision: number;
+  shell: DemoShellPort;
+}): React.ReactElement {
+  const { properties, setProperties } = useSPFxProperties<IWebPartShellProperties>();
+  const { isEdit } = useSPFxDisplayMode();
+  const { teamsTheme } = useSPFxFluent9ThemeInfo();
+  const showButton = React.useRef<HTMLButtonElement>(null); // React 17 ref interoperability requires null.
+  const revision = React.useRef(resetRevision);
+  React.useEffect(() => {
+    // Mount and native Read/Edit updates only observe the revision. A later
+    // revision is an explicit reset; no persisted properties are written on mount.
+    if (revision.current === resetRevision) return;
+    revision.current = resetRevision;
+    shell.updatePresentation({ appearance: 'subtle', size: 'medium', titlePosition: 'outside', padding: 'auto',
+      surface: undefined, dir: undefined, strings: undefined, titleEditorStrings: undefined, action: undefined });
+    if (isEdit) setProperties({ title: 'SPFx React Toolkit', titleHTML: undefined, showTitle: true });
+  }, [resetRevision, shell, isEdit, setProperties]);
+  const showTitle = properties?.showTitle ?? true;
+  const previousShowTitle = React.useRef(showTitle);
+  React.useEffect(() => {
+    const becameHidden = previousShowTitle.current && !showTitle;
+    previousShowTitle.current = showTitle;
+    if (becameHidden) showButton.current?.focus();
+  }, [showTitle]);
+  return <div data-shell-demo="panel">{render({
+    controls: <>
+      <Field label="Appearance"><Select select={{ as: 'select', ...{ 'data-shell-demo': 'appearance' } }} aria-label="Appearance" value={shell.presentation.appearance}
+        onChange={event => shell.updatePresentation({ appearance: event.target.value === 'filled' ? 'filled' : event.target.value === 'filled-alternative' ? 'filled-alternative' : event.target.value === 'outline' ? 'outline' : 'subtle' })}>
+        <option value="subtle">Subtle</option><option value="filled">Filled</option><option value="filled-alternative">Filled alternative</option><option value="outline">Outline</option>
+      </Select></Field>
+      <Field label="Card size"><Select select={{ as: 'select', ...{ 'data-shell-demo': 'card-size' } }} aria-label="Card size" value={shell.presentation.size}
+        onChange={event => shell.updatePresentation({ size: event.target.value === 'small' ? 'small' : event.target.value === 'large' ? 'large' : 'medium' })}>
+        <option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option>
+      </Select></Field>
+      <Field label="Title position"><Select select={{ as: 'select', ...{ 'data-shell-demo': 'title-position' } }} aria-label="Title position" value={shell.presentation.titlePosition}
+        onChange={event => shell.updatePresentation({ titlePosition: event.target.value === 'inside' ? 'inside' : 'outside' })}>
+        <option value="outside">Outside</option><option value="inside">Inside</option>
+      </Select></Field>
+      <Field label="Spacing"><Select select={{ as: 'select', ...{ 'data-shell-demo': 'padding' } }} aria-label="Spacing" value={shell.presentation.padding}
+        onChange={event => shell.updatePresentation({ padding: event.target.value === 'none' ? 'none' : event.target.value === 'small' ? 'small' : event.target.value === 'medium' ? 'medium' : event.target.value === 'large' ? 'large' : 'auto' })}>
+        <option value="auto">Auto</option><option value="none">None</option><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option>
+      </Select></Field>
+      <Field label="Surface"><Select select={{ as: 'select', ...{ 'data-shell-demo': 'surface' } }} aria-label="Surface" value={shell.presentation.surface ?? 'auto'}
+        onChange={event => shell.updatePresentation({ surface: event.target.value === 'section' ? 'section' : event.target.value === 'application' ? 'application' : undefined })}>
+        <option value="auto">Auto</option><option value="section">Section</option><option value="application">Application</option>
+      </Select></Field>
+      <Switch label="Show title" input={{ as: 'input', ...{ 'data-shell-demo': 'show-title' } }} checked={showTitle} onChange={(_event, data) => setProperties({ showTitle: data.checked })} />
+    </>,
+    commands: <>
+      <Button onClick={() => setProperties({ showTitle: false })}>Hide title</Button>
+      <Button ref={showButton} onClick={() => setProperties({ showTitle: true })}>Show title</Button>
+      <Button data-shell-demo="plain" disabled={!isEdit} onClick={() => { if (isEdit) setProperties({ title: 'Project documents', titleHTML: undefined }); }}>Plain title</Button>
+      <Button data-shell-demo="rich" disabled={!isEdit} onClick={() => { if (isEdit) setProperties({ title: 'Project documents', titleHTML: '<h2><strong>Project</strong> documents</h2>' }); }}>Formatted title</Button>
+      <Button data-shell-demo="empty" disabled={!isEdit} onClick={() => { if (isEdit) setProperties({ title: '', titleHTML: '' }); }}>Empty title</Button>
+    </>,
+    status: <div role="status" aria-live="polite"><p>Mode: {isEdit ? 'Edit' : 'Read'}</p>
+      <p>Presentation choices, dictionaries and the stateless header action persist until explicitly changed, including after scenario departure. Use the actual host title and header action. Presentation presets are explicit; Reset restores this source baseline and restores the title only in Edit.</p></div>,
+    diagnostics: <>
+      <p data-shell-demo="ui-culture">Native SPFx resource labels with independent title naming and editor overrides. Changes retain the live title and do not save properties.</p>
+      <Switch label="Custom title naming" input={{ as: 'input', ...{ 'data-shell-demo': 'strings' } }} checked={shell.presentation.strings !== undefined}
+        onChange={(_event, data) => shell.updatePresentation({ strings: data.checked ? { titleEditorLabel: 'Project section heading', titlePlaceholder: 'Add a project heading' } : undefined })} />
+      <Switch label="Custom editor labels" input={{ as: 'input', ...{ 'data-shell-demo': 'title-editor-strings' } }} checked={shell.presentation.titleEditorStrings !== undefined}
+        onChange={(_event, data) => shell.updatePresentation({ titleEditorStrings: data.checked ? { bold: 'Strong', formattingControls: 'Project heading controls', colorNames: { red: 'Alert red' } } : undefined })} />
+      <Field label="Direction"><Select select={{ as: 'select', ...{ 'data-shell-demo': 'direction' } }} aria-label="Direction" value={shell.presentation.dir ?? 'host'}
+        onChange={event => shell.updatePresentation({ dir: event.target.value === 'ltr' ? 'ltr' : event.target.value === 'rtl' ? 'rtl' : undefined })}>
+        <option value="host">Host</option><option value="ltr">LTR</option><option value="rtl">RTL</option>
+      </Select></Field>
+      <Field label="Header action"><Select select={{ as: 'select', ...{ 'data-shell-demo': 'action-slot-toggle' } }} aria-label="Header action"
+        value={actionKind(shell.presentation.action)}
+        onChange={event => shell.updatePresentation({ action: event.target.value === 'ordinary' ? <HeaderAction /> : event.target.value === 'slot' ? {
+          'data-shell-demo': 'action-slot', children: (Component, slotProps) => <Component {...slotProps}><HeaderAction /></Component>,
+        } : undefined })}>
+        <option value="default">Default host action</option><option value="ordinary">Ordinary action</option><option value="slot">Callback action slot</option>
+      </Select></Field>
+      <output data-shell-demo="observations">{JSON.stringify({ mode: isEdit ? 'Edit' : 'Read', teamsTheme, title: properties?.title, titleHTML: properties?.titleHTML,
+        showTitle: properties?.showTitle, appearance: shell.presentation.appearance, size: shell.presentation.size, titlePosition: shell.presentation.titlePosition,
+        padding: shell.presentation.padding, surface: shell.presentation.surface ?? 'auto', dir: shell.presentation.dir ?? 'host',
+        customNaming: shell.presentation.strings !== undefined, customEditor: shell.presentation.titleEditorStrings !== undefined,
+        action: actionKind(shell.presentation.action) })}</output>
+    </>,
+  })}</div>;
+}
+export const demo = {
+  host: 'webPart', kind: 'snapshot', contentPlacement: 'configuration', hostAdapter: 'webPartShell',
+  observe: 'Configure the actual outer Shell. Its title and action are outside this scenario; native Read/Edit comes from SharePoint. Reset writes the source title only in Edit.',
+};
+```
+
+#### Retain content through Shell presentation changes
+
+```tsx
+import * as React from 'react';
+import { Button, Field, Input, Select } from '@fluentui/react-components';
+import { useSPFxDisplayMode, useSPFxFluent9ThemeInfo, type IWebPartShellProperties, type WebPartShellProps } from '@apvee/spfx-react-toolkit';
+
+interface DemoRegions {
+  controls?: React.ReactNode;
+  commands?: React.ReactNode;
+  status?: React.ReactNode;
+  diagnostics?: React.ReactNode;
+  children?: React.ReactNode;
+}
+function standalone(regions: DemoRegions): React.ReactElement {
+  return <div>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</div>;
+}
+interface DemoShellPort {
+  presentation: Required<Pick<WebPartShellProps<IWebPartShellProperties>, 'appearance' | 'size' | 'titlePosition' | 'padding'>>;
+  updatePresentation(patch: Partial<DemoShellPort['presentation']>): void;
+}
+interface DemoProps {
+  render?: (regions: DemoRegions) => React.ReactElement;
+  resetRevision?: number;
+  shell?: DemoShellPort;
+}
+
+// The host supplies its existing Shell and initialized SPFx provider, never a nested Shell.
+export function Demo({ render = standalone, resetRevision = 0, shell }: DemoProps = {}): React.ReactElement {
+  return shell === undefined
+    ? <p>This scenario requires the actual WebPartShell host, its presentation port and initialized SPFx provider.</p>
+    : <ShellContent render={render} resetRevision={resetRevision} shell={shell} />;
+}
+function ShellContent({ render, resetRevision, shell }: {
+  render: (regions: DemoRegions) => React.ReactElement;
+  resetRevision: number;
+  shell: DemoShellPort;
+}): React.ReactElement {
+  const { isEdit } = useSPFxDisplayMode();
+  const { teamsTheme } = useSPFxFluent9ThemeInfo();
+  const [note, setNote] = React.useState('Intranet project review');
+  const [count, setCount] = React.useState(0);
+  const revision = React.useRef(resetRevision);
+  React.useEffect(() => {
+    if (revision.current === resetRevision) return;
+    revision.current = resetRevision;
+    setNote('Intranet project review');
+    setCount(0);
+    shell.updatePresentation({ appearance: 'outline', size: 'medium', titlePosition: 'outside' });
+  }, [resetRevision, shell]);
+  const cardReady = shell.presentation.appearance !== 'subtle';
+  return render({
+    controls: <>
+      <Field label="Card appearance"><Select aria-label="Card appearance" disabled={!cardReady}
+        value={shell.presentation.appearance === 'subtle' ? 'outline' : shell.presentation.appearance}
+        onChange={event => shell.updatePresentation({ appearance: event.target.value === 'filled' ? 'filled' : event.target.value === 'filled-alternative' ? 'filled-alternative' : 'outline' })}>
+        <option value="filled">Filled</option><option value="filled-alternative">Filled alternative</option><option value="outline">Outline</option>
+      </Select></Field>
+      <Field label="Card size"><Select aria-label="Card size" disabled={!cardReady} value={shell.presentation.size}
+        onChange={event => shell.updatePresentation({ size: event.target.value === 'small' ? 'small' : event.target.value === 'large' ? 'large' : 'medium' })}>
+        <option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option>
+      </Select></Field>
+      <Field label="Title position"><Select aria-label="Title position" disabled={!cardReady} value={shell.presentation.titlePosition}
+        onChange={event => shell.updatePresentation({ titlePosition: event.target.value === 'inside' ? 'inside' : 'outside' })}>
+        <option value="outside">Outside</option><option value="inside">Inside</option>
+      </Select></Field>
+    </>,
+    commands: <Button onClick={() => shell.updatePresentation({ appearance: 'outline' })}>Use Card baseline</Button>,
+    status: <div role="status" aria-live="polite"><p>Mode: {isEdit ? 'Edit' : 'Read'} · Child counter: {count}</p>
+      <p>Choose Use Card baseline first, then edit the note and counter. Card variants, size, title position and host-owned title visibility preserve content. Reset preserves the persisted title.</p></div>,
+    children: <>
+      <Input aria-label="Project note" value={note} onChange={(_event, data) => setNote(data.value)} />
+      <Button onClick={() => setCount(current => current + 1)}>Increment counter</Button>
+    </>,
+    diagnostics: <output data-shell-demo="observations">{JSON.stringify({ note, count, teamsTheme, appearance: shell.presentation.appearance, size: shell.presentation.size, titlePosition: shell.presentation.titlePosition, padding: shell.presentation.padding })}</output>,
+  });
+}
+export const demo = {
+  host: 'webPart', kind: 'snapshot', contentPlacement: 'configuration', hostAdapter: 'webPartShell',
+  observe: 'Choose Use Card baseline, edit the note and increment. Card variants, size, title position and host-owned title visibility retain content. Reset preserves all persisted title properties in Read and Edit.',
+};
+```
+
+#### Observe content remount between subtle and Card
+
+```tsx
+import * as React from 'react';
+import { Button, Input } from '@fluentui/react-components';
+import { useSPFxDisplayMode, type IWebPartShellProperties, type WebPartShellProps } from '@apvee/spfx-react-toolkit';
+
+interface DemoRegions {
+  controls?: React.ReactNode;
+  commands?: React.ReactNode;
+  status?: React.ReactNode;
+  diagnostics?: React.ReactNode;
+  children?: React.ReactNode;
+}
+function standalone(regions: DemoRegions): React.ReactElement {
+  return <div>{regions.controls}{regions.commands}{regions.status}{regions.children}{regions.diagnostics}</div>;
+}
+interface DemoShellPort {
+  presentation: Required<Pick<WebPartShellProps<IWebPartShellProperties>, 'appearance' | 'size' | 'titlePosition' | 'padding'>>;
+  updatePresentation(patch: Partial<DemoShellPort['presentation']>): void;
+}
+interface DemoProps {
+  render?: (regions: DemoRegions) => React.ReactElement;
+  resetRevision?: number;
+  shell?: DemoShellPort;
+}
+
+// The host supplies its existing Shell and initialized SPFx provider, never a nested Shell.
+export function Demo({ render = standalone, resetRevision = 0, shell }: DemoProps = {}): React.ReactElement {
+  return shell === undefined
+    ? <p>This scenario requires the actual WebPartShell host, its presentation port and initialized SPFx provider.</p>
+    : <ShellContent render={render} resetRevision={resetRevision} shell={shell} />;
+}
+function ShellContent({ render, resetRevision, shell }: {
+  render: (regions: DemoRegions) => React.ReactElement;
+  resetRevision: number;
+  shell: DemoShellPort;
+}): React.ReactElement {
+  const { isEdit } = useSPFxDisplayMode();
+  const [note, setNote] = React.useState('Intranet project review');
+  const [count, setCount] = React.useState(0);
+  const revision = React.useRef(resetRevision);
+  React.useEffect(() => {
+    if (revision.current === resetRevision) return;
+    revision.current = resetRevision;
+    setNote('Intranet project review');
+    setCount(0);
+    shell.updatePresentation({ appearance: 'subtle' });
+  }, [resetRevision, shell]);
+  return render({
+    commands: <>
+      <Button onClick={() => shell.updatePresentation({ appearance: 'outline' })}>Use Card baseline</Button>
+      <Button onClick={() => shell.updatePresentation({ appearance: 'subtle' })}>Use subtle baseline</Button>
+    </>,
+    status: <div role="status" aria-live="polite"><p>Mode: {isEdit ? 'Edit' : 'Read'} · Child counter: {count}</p>
+      <p>Edit the note and increment, then switch subtle and Card. The actual Shell may remount its content; upper explorer selection survives. Reset restores subtle and preserves the persisted title.</p></div>,
+    children: <>
+      <Input aria-label="Project note" value={note} onChange={(_event, data) => setNote(data.value)} />
+      <Button onClick={() => setCount(current => current + 1)}>Increment counter</Button>
+    </>,
+    diagnostics: <output>Current appearance: {shell.presentation.appearance}</output>,
+  });
+}
+export const demo = {
+  host: 'webPart', kind: 'snapshot', contentPlacement: 'configuration', hostAdapter: 'webPartShell',
+  observe: 'Edit the note and counter, then switch subtle and Card explicitly. Child state resets at the actual body boundary while explorer selection survives. Reset preserves all persisted title properties in Read and Edit.',
+};
 ```

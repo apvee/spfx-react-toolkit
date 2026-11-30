@@ -32,15 +32,27 @@ import { Pagination } from '@apvee/spfx-react-toolkit/controls/pagination';
 
 ### Examples
 
+#### Request the next load-more batch
+
 ```tsx
 import * as React from 'react';
 import { Pagination } from '@apvee/spfx-react-toolkit';
+
 const hasMore = true;
 const loadingMore = false;
-async function loadMore(): Promise<void> { console.log('Next batch requested'); }
-function reportError(error: unknown): void { console.error(error); }
-<Pagination pagination={{ type: 'loadMore', hasNextPage: hasMore }} loading={loadingMore}
-  onPaginationChange={() => { void loadMore().catch(reportError); }} />
+async function loadMore(): Promise<void> {
+  console.log('Next batch requested');
+}
+function reportError(error: unknown): void {
+  console.error(error);
+}
+<Pagination
+  pagination={{ type: 'loadMore', hasNextPage: hasMore }}
+  loading={loadingMore}
+  onPaginationChange={() => {
+    void loadMore().catch(reportError);
+  }}
+/>;
 ```
 
 ### Signatures
@@ -97,7 +109,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/pagination/pagination.tsx:49](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pagination/pagination.tsx#L49)
+[packages/spfx-react-toolkit/src/controls/pagination/pagination.tsx:440](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/pagination/pagination.tsx#L440)
 
 ## PaginationChangeData
 

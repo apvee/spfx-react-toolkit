@@ -91,13 +91,16 @@ import { SharePointGroupTrim } from '@apvee/spfx-react-toolkit/controls/sharepoi
 
 ### Examples (2)
 
+#### Direct SharePoint membership branches
+
 ```tsx
 import * as React from 'react';
 import { SharePointGroupTrim } from '@apvee/spfx-react-toolkit';
+
 <SharePointGroupTrim groups={[{ name: 'Readers' }]}>
   Team content
   <SharePointGroupTrim.Fallback>No membership</SharePointGroupTrim.Fallback>
-</SharePointGroupTrim>
+</SharePointGroupTrim>;
 ```
 
 ### Signatures (2)
@@ -215,7 +218,7 @@ Active children without a wrapper.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx:131](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx#L131)
+[packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx:237](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx#L237)
 
 ## SharePointGroupTrim.ErrorFallback
 
@@ -287,7 +290,7 @@ FunctionComponent<SharePointGroupTrimBranchProps>
 
 ### Source (3)
 
-[packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx:173](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx#L173)
+[packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx:279](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx#L279)
 
 ## SharePointGroupTrim.Fallback
 
@@ -359,7 +362,7 @@ FunctionComponent<SharePointGroupTrimBranchProps>
 
 ### Source (4)
 
-[packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx:159](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx#L159)
+[packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx:265](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx#L265)
 
 ## SharePointGroupTrim.Loading
 
@@ -431,7 +434,7 @@ FunctionComponent<SharePointGroupTrimBranchProps>
 
 ### Source (5)
 
-[packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx:145](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx#L145)
+[packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx:251](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/sharepoint-group-trim/sharepoint-group-trim.tsx#L251)
 
 ## SharePointGroupSelector
 

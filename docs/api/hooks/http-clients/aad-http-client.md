@@ -536,4 +536,4 @@ Contract: see [SPFxAadHttpClientInfo.setResourceUrl](aad-http-client.md#spfxaadh
 
 ### Source (6)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxAadHttpClient.ts:292](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxAadHttpClient.ts#L292)
+[packages/spfx-react-toolkit/src/hooks/useSPFxAadHttpClient.ts:383](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxAadHttpClient.ts#L383)

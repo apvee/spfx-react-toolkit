@@ -39,11 +39,19 @@ import { EditableText } from '@apvee/spfx-react-toolkit/controls/editable-text';
 ```tsx
 import * as React from 'react';
 import { EditableText } from '@apvee/spfx-react-toolkit';
+
 function Summary(): React.ReactElement {
   const [html, setHtml] = React.useState<string>();
-  return <EditableText mode="edit" value={html} fallbackText="Summary"
-    allowedBlocks={['p', 'h2']} aria-label="Summary"
-    onChange={data => setHtml(data.html)} />;
+  return (
+    <EditableText
+      mode="edit"
+      value={html}
+      fallbackText="Summary"
+      allowedBlocks={['p', 'h2']}
+      aria-label="Summary"
+      onChange={data => setHtml(data.html)}
+    />
+  );
 }
 ```
 
@@ -168,7 +176,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/editable-text/editable-text.tsx:159](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/editable-text/editable-text.tsx#L159)
+[packages/spfx-react-toolkit/src/controls/editable-text/editable-text.tsx:320](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/editable-text/editable-text.tsx#L320)
 
 ## EditableTextBlock
 

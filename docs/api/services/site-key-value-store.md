@@ -537,4 +537,4 @@ Contract: see [SPFxSiteKeyValueStoreService.save](site-key-value-store.md#spfxsi
 
 ### Source (9)
 
-[packages/spfx-react-toolkit/src/services/spfx-site-key-value-store.service.ts:153](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-site-key-value-store.service.ts#L153)
+[packages/spfx-react-toolkit/src/services/spfx-site-key-value-store.service.ts:256](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/services/spfx-site-key-value-store.service.ts#L256)

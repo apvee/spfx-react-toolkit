@@ -361,4 +361,4 @@ Contract: see [SPFxApiPermissionPrecheckResult.retryWithoutCache](api-permission
 
 ### Source (6)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxApiPermissionPrecheck.ts:204](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxApiPermissionPrecheck.ts#L204)
+[packages/spfx-react-toolkit/src/hooks/useSPFxApiPermissionPrecheck.ts:274](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxApiPermissionPrecheck.ts#L274)

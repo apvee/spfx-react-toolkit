@@ -1,41 +1,32 @@
 const { createHarness } = require('./services-test-harness.cjs');
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const base = path.resolve(__dirname, '../apps/spfx-react-toolkit-test/src/webparts/spFxReactToolkitTest');
-test('demo registry and actual web part exercise all seven React/native picker domains', () => {
-  const registry = fs.readFileSync(path.join(base, 'components/demoRegistry.ts'), 'utf8');
-  const panel = fs.readFileSync(path.join(base, 'components/panels/PickersPanel.tsx'), 'utf8');
+test('canonical React picker cases and actual WebPart retain all seven concrete domains', () => {
+  const { scenario } = require('./fixtures/executable-examples/cards-description-list.cjs');
   const webpart = fs.readFileSync(path.join(base, 'SpFxReactToolkitTestWebPart.ts'), 'utf8');
-  for (const name of ['SitePicker', 'ListPicker', 'FieldPicker', 'ViewPicker', 'ContentTypePicker', 'ListItemPicker', 'PrincipalPicker']) {
-    assert.ok(registry.includes(`symbol: '${name}'`)); assert.ok(registry.includes(`symbol: 'PropertyPane${name}'`));
-    assert.ok(panel.includes(`<${name} `)); assert.ok(webpart.includes(`PropertyPane${name}('picker`));
+  for (const [name, file, title] of [
+    ['SitePicker','site-picker','Explore site selection and contextual search'],
+    ['ListPicker','list-picker','Explore list catalogs and independent consumer choices'],
+    ['FieldPicker','field-picker','Explore site columns and list fields'],
+    ['ContentTypePicker','content-type-picker','Explore site and list content type references'],
+    ['ViewPicker','view-picker','Explore scoped view catalogs'],
+    ['ListItemPicker','list-item-picker','Explore list item labels and query pages'],
+    ['PrincipalPicker','principal-picker','Explore principal discovery and explicit identity resolution'],
+  ]) {
+    const selected=scenario(title,`packages/spfx-react-toolkit/src/controls/pickers/${file}.tsx#${name}`);
+    assert.ok(selected.source.includes(`<${name} `));assert.ok(scenario('Configure native metadata and file cascade').source.includes(`PropertyPane${name}('picker`));
+    assert.doesNotMatch(selected.source,/localStorage|sessionStorage|createRoot/);
   }
-  for (const type of ['SitePickerValue', 'ListPickerValue', 'FieldPickerValue', 'ViewPickerValue', 'ContentTypePickerValue', 'ListItemPickerValue', 'PrincipalPickerValue']) assert.ok(webpart.includes(`?: ${type}[]`));
-  assert.match(panel, /DemoAccordionPanel/);
-  assert.doesNotMatch(panel, /localStorage|sessionStorage|createRoot/);
+  for (const type of ['SitePickerValue','ListPickerValue','FieldPickerValue','ViewPickerValue','ContentTypePickerValue','ListItemPickerValue','PrincipalPickerValue']) assert.ok(webpart.includes(`?: ${type}[]`));
 });
 
-function loadWebPart() {
-  const factory = (targetProperty, props) => ({ targetProperty, properties: props });
-  class Base { constructor() { this.properties = {}; this.refreshes = 0; this.context = { propertyPane: { refresh: () => this.refreshes++ } }; } }
-  const h = createHarness({
-    '@microsoft/sp-core-library': { Version: { parse: value => value } },
-    '@microsoft/sp-property-pane': { PropertyPaneTextField: factory, PropertyPaneToggle: factory, PropertyPaneLabel: factory, PropertyPaneDropdown: factory, PropertyPaneButton: factory },
-    '@microsoft/sp-webpart-base': { BaseClientSideWebPart: Base },
-    '@apvee/spfx-react-toolkit': { getWebPartShellPropertiesMetadata: () => ({}) },
-    '@apvee/spfx-react-toolkit/property-pane/pickers': Object.fromEntries(['Site', 'List', 'Field', 'View', 'ContentType', 'ListItem', 'Principal'].map(name => [`PropertyPane${name}Picker`, factory])),
-    '@apvee/spfx-react-toolkit/property-pane/file-folder-picker': {PropertyPaneFileFolderPicker:factory},
-    SpFxReactToolkitTestWebPartStrings: {},
-    './components/WebPartShellDemoHost': { WebPartShellDemoHost: () => undefined },
-    './components/SpFxReactToolkitTest': { default: () => undefined },
-  });
-  return new (h.load(path.join(base, 'SpFxReactToolkitTestWebPart.ts')).default)();
-}
+const loadWebPart = require('./fixtures/executable-examples/integrated-native-business.cjs').loadIntegratedBusiness;
 const selectedSite = { kind: 'site', url: 'https://tenant.test/sites/projects' };
 const selectedList = { kind: 'list', webUrl: selectedSite.url, listId: '11111111-1111-4111-8111-111111111111' };
 test('property pane uses selected site and list references instead of a manual list title', () => {
   const part = loadWebPart();
   part.properties = { pickerSites: [selectedSite], pickerLists: [selectedList] };
-  const fields = part.getPropertyPaneConfiguration().pages[0].groups[0].groupFields;
+  const fields = part.getPropertyPaneConfiguration().pages[0].groups.flatMap(group => group.groupFields);
   assert.equal(fields.some(field => field.targetProperty === 'pickerListTitle'), false);
   const byName = name => fields.find(field => field.targetProperty === name).properties;
   assert.equal(byName('pickerLists').webUrl, selectedSite.url);
@@ -48,7 +39,7 @@ test('property pane uses selected site and list references instead of a manual l
 });
 test('unbound dependent sources are unavailable and do not use a fabricated list target', () => {
   const part = loadWebPart();
-  const fields = part.getPropertyPaneConfiguration().pages[0].groups[0].groupFields;
+  const fields = part.getPropertyPaneConfiguration().pages[0].groups.flatMap(group => group.groupFields);
   assert.equal(fields.find(field => field.targetProperty === 'pickerLists').properties.disabled, true);
   for (const name of ['pickerFields', 'pickerViews', 'pickerItems']) assert.equal(fields.some(field => field.targetProperty === name), false);
   assert.ok(fields.some(field => field.properties.text === 'Select a site and a list to configure fields, views and items.'));
@@ -67,7 +58,7 @@ test('parent identity changes reset dependent refs and refresh once; display cha
   part.onPropertyPaneFieldChanged('pickerLists', [], [selectedList]);
   assert.deepEqual(part.properties.pickerSites, [selectedSite]); assert.deepEqual(part.properties.pickerLists, [selectedList]);
   for (const key of ['pickerFields', 'pickerViews', 'pickerItems']) assert.deepEqual(part.properties[key], []);
-  const config = part.getPropertyPaneConfiguration().pages[0].groups[0].groupFields;
+  const config = part.getPropertyPaneConfiguration().pages[0].groups.flatMap(group => group.groupFields);
   assert.equal(config.find(field => field.targetProperty === 'pickerFields').properties.valueRevision, 2);
   assert.equal(part.refreshes, 2);
 });
@@ -76,13 +67,13 @@ test('parent identity changes reset dependent refs and refresh once; display cha
 test('global presentation and selection apply to all native pickers without changing stable keys', () => {
   const part = loadWebPart();
   part.properties = { pickerSites: [selectedSite], pickerLists: [selectedList] };
-  const initial = part.getPropertyPaneConfiguration().pages[0].groups[0].groupFields;
+  const initial = part.getPropertyPaneConfiguration().pages[0].groups.flatMap(group => group.groupFields);
   assert.equal(initial.find(field => field.targetProperty === 'pickerSites').properties.colorfulTagAvatars, false);
   part.properties.pickerPresentation = 'tagPicker';
   part.properties.pickerColorfulTagAvatars = true;
   part.properties.pickerMultiselect = false;
   part.onPropertyPaneFieldChanged('pickerPresentation', 'combobox', 'tagPicker');
-  const fields = part.getPropertyPaneConfiguration().pages[0].groups[0].groupFields;
+  const fields = part.getPropertyPaneConfiguration().pages[0].groups.flatMap(group => group.groupFields);
   for (const key of ['pickerSites', 'pickerLists', 'pickerFields', 'pickerViews', 'pickerContentTypes', 'pickerItems', 'pickerPrincipals']) {
     const field = fields.find(field => field.targetProperty === key);
     assert.equal(field.properties.presentation, 'tagPicker');
@@ -105,7 +96,7 @@ test('colorful avatar toggle refreshes all native picker descriptors without res
     pickerItems: ['item'], pickerPrincipals: ['principal'], fileFolderValues: ['file'],
   };
   const before = { ...part.properties };
-  const fields = () => part.getPropertyPaneConfiguration().pages[0].groups[0].groupFields;
+  const fields = () => part.getPropertyPaneConfiguration().pages[0].groups.flatMap(group => group.groupFields);
   const initial = fields();
   for (const enabled of [true, false]) {
     part.properties.pickerColorfulTagAvatars = enabled;
@@ -147,7 +138,7 @@ test('global mode fields are initially visible without requiring accordion expan
 
 test('content type source scope is stable and uses only the required selected parents', () => {
   const part = loadWebPart();
-  const fields = () => part.getPropertyPaneConfiguration().pages[0].groups[0].groupFields;
+  const fields = () => part.getPropertyPaneConfiguration().pages[0].groups.flatMap(group => group.groupFields);
   const ct = () => fields().find(field => field.targetProperty === 'pickerContentTypes');
   assert.equal(ct(), undefined);
   part.properties = { pickerSites: [selectedSite] };
@@ -188,53 +179,6 @@ test('content type values participate in global single mode and cosmetic updates
   assert.deepEqual(part.properties.pickerContentTypes, ['first']);
 });
 
-test('React content type demo clears descendant selection when its parent ID is removed', () => {
-  const h = createHarness({
-    '@fluentui/react-components': Object.fromEntries(['Accordion','AccordionHeader','AccordionItem','Button','Field','Input','Select','Switch'].map(name => [name,name])),
-    '@apvee/spfx-react-toolkit': Object.fromEntries(['SitePicker','ListPicker','FieldPicker','ViewPicker','ContentTypePicker','ListItemPicker','PrincipalPicker'].map(name => [name,name])),
-    '../shared/DemoCard': {DemoCard:'DemoCard'},
-    '../shared/DemoAccordionPanel': {DemoAccordionPanel:'DemoAccordionPanel'},
-  });
-  const Panel = h.load(path.join(base,'components/panels/PickersPanel.tsx')).default;
-  const root = h.mount(Panel);
-  function find(predicate, node) {
-    if (Array.isArray(node)) {
-      for (const child of node) { const found = find(predicate,child); if (found) return found; }
-    } else if (h.React.isValidElement(node)) {
-      if (predicate(node)) return node;
-      return find(predicate,node.props.controls) || find(predicate,node.props.children);
-    }
-    return undefined;
-  }
-  const field = label => find(node => node.type === 'Field' && node.props.label === label, root.current);
-  const picker = () => find(node => node.type === 'ContentTypePicker', root.current);
-  const descendants = () => find(node => node.type === 'Switch' && node.props.label === 'Include descendants of content type ID', root.current);
-  try {
-    h.act(() => field('Control').props.children.props.onChange(undefined,{value:'ContentTypePicker'}));
-    {
-      h.act(() => field('Content type ID filter').props.children.props.onChange(undefined,{value:'0x01'}));
-      h.act(() => descendants().props.onChange(undefined,{checked:true}));
-      assert.equal(picker().props.contentTypeId,'0x01');
-      assert.equal(picker().props.includeDescendants,true);
-      h.act(() => field('Content type ID filter').props.children.props.onChange(undefined,{value:''}));
-      assert.equal(picker().props.contentTypeId,undefined);
-      assert.equal(picker().props.includeDescendants,false,'clearing the ID must keep the source configuration valid');
-      assert.equal(descendants().props.checked,false);
-      assert.equal(descendants().props.disabled,true);
-    }
-    const filter = () => field('Content type ID filter').props.children;
-    assert.equal(filter().type,'Select','the ID filter offers validated presets instead of freeform partial IDs');
-    h.act(() => filter().props.onChange(undefined,{value:'0x01'}));
-    for (const invalidId of ['0','0x0','0x00','0x0101?x=1']) {
-      h.act(() => filter().props.onChange(undefined,{value:invalidId}));
-      assert.equal(picker().props.contentTypeId,'0x01','unoffered values must never become picker source props');
-    }
-    const value = {kind:'contentType',scope:'site',webUrl:'https://tenant.test/sites/hr',contentTypeId:'0x010101'};
-    const option = {key:'invoice',text:'Invoice',value,kind:'contentType',webUrl:value.webUrl,id:value.contentTypeId,name:'Invoice',group:'Demo',hidden:false,readOnly:false,sealed:false};
-    h.act(() => picker().props.onOptionSelect(undefined,{reason:'selection',selectedOptions:['invoice'],selectedItems:[option],selectedValues:[value],unresolvedOptions:[]}));
-    const options = filter().props.children;
-    assert.ok(options.flat().some(node => node?.props?.value === value.contentTypeId),'selected metadata IDs become available filter choices');
-    h.act(() => filter().props.onChange(undefined,{value:value.contentTypeId}));
-    assert.equal(picker().props.contentTypeId,value.contentTypeId);
-  } finally { root.unmount(); }
-});
+// The former React ContentType prop/choice oracle now executes the exact canonical
+// case and actual Subject in executable-examples-react-pickers.test.cjs. Native
+// cascade/configuration assertions above remain on the actual WebPart boundary.

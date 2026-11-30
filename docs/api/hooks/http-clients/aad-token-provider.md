@@ -153,4 +153,4 @@ Provider, initialization state and readiness.
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxAadTokenProvider.ts:119](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxAadTokenProvider.ts#L119)
+[packages/spfx-react-toolkit/src/hooks/useSPFxAadTokenProvider.ts:157](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxAadTokenProvider.ts#L157)

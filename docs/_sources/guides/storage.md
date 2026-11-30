@@ -70,6 +70,16 @@ Use the [configuration reference](../../api/hooks/storage/configuration-store.md
 
 <!-- toolkit:include symbol="useSPFxOneDriveAppData" section="example" title="Edit app-folder configuration" -->
 
+## Explicit Graph workflows and local reset
+
+The two complete host scenarios below keep Graph initialization behind Start and business requests behind Run. They require the matching SPFx provider and approved endpoint grants. The photo requests the default 240x240 bytes and displays a 96px image or named fallback. OneDrive uses the fixed demo app-folder file, with no automatic fetch or missing-file provisioning; only its explicit Write replaces content. Its generic JSON type does not validate arbitrary stored shapes.
+
+Reset preserves the operational child, original hook callbacks and genuine pending locks. It restores local drafts and hides stale publication; it does not clear hook state, cancel requests, revoke a still-owned photo URL or undo accepted OneDrive content. A current photo request may finish with a hidden owned URL after Reset, released by normal hook cleanup. Ordinary feature navigation can leave pending work, with unmount suppressing late UI publication. Real writes/cleanup require an authorized destination; metadata/download failures are not confirmed absence.
+
+<!-- toolkit:include symbol="useSPFxUserPhoto" section="scenario" title="Read the current user photo with managed URL cleanup" -->
+
+<!-- toolkit:include symbol="useSPFxOneDriveAppData" section="scenario" title="Read and explicitly replace OneDrive app data" -->
+
 ## Stable browser names
 
 Keep the instance ID and unscoped key stable to retrieve the same browser entry. {@link createScopedSPFxStorageKey} creates a name such as `spfx:webpart-42:filters`; it does not encrypt data or synchronize components. The browser hooks own initialization, JSON conversion, storage events and best-effort writes. Local and session persistence have different lifetimes even when their APIs look similar.
@@ -100,6 +110,18 @@ Use `pageContext.site.absoluteUrl` for collection-wide settings shared across su
 
 The complete service recipe reads a boolean, checks `canCurrentUserWrite`, then awaits save at the same root. Treat the indicator as UI guidance: actual SharePoint grants and item restrictions still decide the mutation. The React hook captures read failures in state and returns its documented fallback; the standalone service rejects. Distinguish an absent key from that fallback/error before telling a reader a setting does not exist.
 
+## Explicit collection-root exploration
+
+The Site hook scenario requires explicit activation before its permission initialization. Read/List never provision; Save and confirmed Remove require consent to the displayed disposable key and exact value/description policy. Text, JSON, bigint and Date inputs expose their different read-back types; omitting a description preserves existing metadata while explicit empty text clears it. A failed fallback-returning hook read remains an error, not absence or an empty inventory. Can Write is advisory for the hook.
+
+The separate service scenario explicitly reads the root record and observes effective permissions before its optional consented boolean save. It deliberately requires a current true indicator, which does not guarantee later grants/schema success. Neither normal mutation automatically reads back. Observed ETags guard the service snapshot rather than an earlier UI Read.
+
+Reset preserves the outer Demo and actual pending-write ledger, hides results/consent, and deactivates the hook session. Reactivation is explicit and waits for the original public write promise to settle. Internal service requests may continue after Reset; neither Reset nor navigation cancels or rolls back server work. The lock belongs to that still-mounted Demo and does not serialize another scenario. Real tenant writes and cleanup require separate authorization.
+
+<!-- toolkit:include symbol="useSPFxSiteKeyValueStore" section="scenario" title="Explore collection root records with guarded mutations" -->
+
+<!-- toolkit:include symbol="createSPFxSiteKeyValueStoreService" section="scenario" title="Read a collection root record before a consented save" -->
+
 ## Layered whole-record configuration
 
 A site record replaces the **whole** tenant record for its key. False, zero, empty text and legacy `null` remain present overrides; fallback occurs only for confirmed site absence. There is no JSON-property merge and a failed site read must not silently turn into a tenant default. Physical inventory identifies scope-local IDs and rows, rather than an effective merged list.
@@ -119,3 +141,41 @@ Only a recognized metadata not-found result is absence. An expired/failed downlo
 A saved picker reference is identity data, not a durable download token or a guaranteed current display model. Persist the complete accepted JSON array, including unresolved references, and resolve display separately. Do not replace it with the visible/resolved subset or save personal access tokens/history through a picker. See [reference selection](pickers.md#selecting-sharepoint-values) and the canonical picker contracts for source identity and stale-reference behavior.
 
 <!-- toolkit:include symbol="useSPFxTenantProperty" section="example" title="Compose feature flags endpoint configuration and branding" -->
+
+## Run read-only tenant property examples
+
+Select the tenant-property hook example and explicitly activate its manual session before Run. Activation makes no HTTP request; Run loads both configured keys concurrently through independent catalog caches. Reset or a changed host/web identity requires explicit activation again and hides obsolete results. Already-started logical reads may still finish; current read errors take precedence over retained values.
+
+<!-- toolkit:include symbol="useSPFxTenantProperty" section="scenario" title="Read tenant version and counter with explicit activation" -->
+
+For an already known tenant catalog, use the direct factory example. Supply the actual catalog URL; the factory adds no discovery or writes. It reads unknown data, validates a boolean and distinguishes absence, a wrong decoded type and a failed HTTP/response parse.
+
+<!-- toolkit:include symbol="createSPFxTenantPropertyService" section="scenario" title="Read and validate a catalog StorageEntity" -->
+
+## Explore tenant list records safely
+
+Activate the tenant-store hook session explicitly before its initial catalog discovery and effective permission checks. Client readiness does not mean discovery has completed or that a write is authorized. The logical scope is the tenant app-catalog store resolved internally for the captured discovery-web, collection, client, PageContext and host session. The hook does not expose its physical catalog URL; the discovery-web address is not a catalog address. A changed session requires explicit reactivation.
+
+Use disposable keys with a nonempty `spfx-toolkit-tenant-demo-` suffix and consent to the displayed exact operation, value and description policy. Ordinary Save and Remove have no automatic readback. The separate numeric-text recipe saves `'123'` with `'Application version'`, then reads explicitly; a failed read after a completed save is partial success. The direct service recipe uses only an explicitly supplied known catalog URL and has no discovery or permission API.
+
+Reset restores local UI and consent, retaining the original pending public-write lock even when its hook child unmounts. Already-dispatched setup, mutation and recovery requests may finish; Reset does not cancel, roll back or remove a stored record. No stale sequence may begin a later public read. Locks belong to each still-mounted Demo and do not serialize other scenarios.
+
+<!-- toolkit:include symbol="useSPFxTenantKeyValueStore" section="scenario" title="Explore tenant records and exact text persistence" -->
+
+<!-- toolkit:include symbol="createSPFxTenantKeyValueStoreService" section="scenario" title="Round trip numeric looking text through a tenant service" -->
+
+## Explore effective configuration and physical stores
+
+The complete hook scenario exposes tenant, site and layered modes with independent physical scope in layered mode. Read resolves the whole effective record; inventory, Save and Remove explicitly select one physical store. Site mode follows the collection root and ignores subsite-only navigation; tenant mode follows the discovery web. The sample initially selects layered mode, while the public API always requires an explicit mode.
+
+Manual Save and Remove never automatically read back. Exact text remains text, including numeric-looking and empty input; JSON, bigint and Date have the documented distinct read-back types. Omitted descriptions preserve destination metadata and explicit empty descriptions clear it. The separate default/override command writes numeric tenant 20 and site 50, reads site provenance, confirms removal of only site, then reads the tenant default. Each completed step remains visible if a later request fails; tenant cleanup is a separate explicit scoped operation.
+
+The factory scenario composes the same physical services directly with the required mode, collection root and discovery web. It additionally inventories site rows, preserving scope-local IDs and duplicates rather than merging stores. Both scenarios show the captured logical tenant destination honestly: the facade exposes no resolved physical catalog URL. An extra diagnostic discovery is not performed.
+
+Consent binds the exact disposable key, physical scope, value and description policy. Changed drafts retire old commands before React commits; no-op edits remain usable. Reset retains the mounted component and original pending public-write tickets until those promises settle. It invalidates stale publication and later recipe steps, without cancelling internal RPCs or rolling back accepted writes. The local gate does not serialize another scenario or host instance. Real writes, provisioning and cleanup require separate host authorization.
+
+<!-- toolkit:include symbol="useSPFxConfigurationStore" section="scenario" title="Compare layered configuration and physical inventories" -->
+
+<!-- toolkit:include symbol="createSPFxConfigurationStoreService" section="scenario" title="Compose tenant defaults and site overrides with the service" -->
+
+After Cancel or Escape, consumed consent stays revoked. The commands conditionally use Fluent `disabledFocusable` with the same disabled condition, so focus can return to the current trigger while the command remains unavailable. Its live ownership and consent guards still reject invocation; returning focus does not approve another write.

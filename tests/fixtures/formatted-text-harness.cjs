@@ -5,7 +5,7 @@ const webpack = require('webpack');
 const { createSxDom } = require('./sx-harness.cjs');
 const root = path.resolve(__dirname, '../..');
 const bundles = [];
-const { nativeResourceAliases } = require('../../scripts/localization-webpack.internal.cjs');
+const { nativeResourceAliases } = require('../../scripts/verification/localization-webpack.internal.cjs');
 
 /** Compile actual TS/ESM source while keeping the host's React and Fluent instances. */
 async function loadModule(entryPath, { parserFailure = false, reactHookForm = false, nativeCulture = 'en-US', nativeOverrides = {} } = {}) {
@@ -28,7 +28,7 @@ async function loadModule(entryPath, { parserFailure = false, reactHookForm = fa
         callback(null, `commonjs ${require.resolve(request, { paths: [root] })}`);
       } else callback();
     }],
-    module: { rules: [{ test: /\.tsx?$/, use: path.join(root, 'scripts/sx-browser-typescript-loader.cjs') }] }
+    module: { rules: [{ test: /\.tsx?$/, use: path.join(root, 'tests/browser/helpers/sx-browser-typescript-loader.cjs') }] }
   });
   const stats = await new Promise((resolve, reject) => {
     compiler.run((error, result) => compiler.close(closeError => {

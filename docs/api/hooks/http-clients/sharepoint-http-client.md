@@ -532,4 +532,4 @@ Contract: see [SPFxSPHttpClientInfo.setBaseUrl](sharepoint-http-client.md#spfxsp
 
 ### Source (6)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxSPHttpClient.ts:297](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxSPHttpClient.ts#L297)
+[packages/spfx-react-toolkit/src/hooks/useSPFxSPHttpClient.ts:386](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxSPHttpClient.ts#L386)

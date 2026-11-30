@@ -29,10 +29,15 @@ import { ContentCard } from '@apvee/spfx-react-toolkit/controls/content-card';
 
 ### Examples
 
+#### Basic content card
+
 ```tsx
 import * as React from 'react';
 import { ContentCard } from '@apvee/spfx-react-toolkit';
-<ContentCard title="Workspace" footer="Updated today" actions={<button>Open</button>}>Three members</ContentCard>
+
+<ContentCard title="Workspace" footer="Updated today" actions={<button>Open</button>}>
+  Three members
+</ContentCard>;
 ```
 
 ### Signatures
@@ -79,7 +84,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/content-card/content-card.tsx:28](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/content-card/content-card.tsx#L28)
+[packages/spfx-react-toolkit/src/controls/content-card/content-card.tsx:125](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/content-card/content-card.tsx#L125)
 
 ## ContentCardAppearance
 

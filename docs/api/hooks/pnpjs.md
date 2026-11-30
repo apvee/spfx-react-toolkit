@@ -414,6 +414,8 @@ import { useSPFxPnP } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (6)
 
+#### Basic usage
+
 ```tsx
 import * as React from 'react';
 import { useSPFxPnP } from '@apvee/spfx-react-toolkit';
@@ -432,11 +434,17 @@ function WebDetails() {
       setFailure(failure instanceof Error ? failure.message : String(failure));
     }
   };
-  return <>
-    <button disabled={!pnp.isInitialized || pnp.isLoading} onClick={() => void run()}>Load web</button>
-    {(failure ?? pnp.error?.message) && <span role="alert">{failure ?? pnp.error?.message}</span>}
-    <pre>{JSON.stringify(result)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={!pnp.isInitialized || pnp.isLoading} onClick={() => void run()}>
+        Load web
+      </button>
+      {(failure ?? pnp.error?.message) && (
+        <span role="alert">{failure ?? pnp.error?.message}</span>
+      )}
+      <pre>{JSON.stringify(result)}</pre>
+    </>
+  );
 }
 ```
 
@@ -497,7 +505,7 @@ Contract: see [SPFxPnPInfo.invoke](pnpjs.md#spfxpnpinfo).
 
 ### Source (7)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnP.ts:182](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnP.ts#L182)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnP.ts:289](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnP.ts#L289)
 
 ## PnPContextConfig
 
@@ -681,6 +689,8 @@ import { useSPFxPnPContext } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (9)
 
+#### Basic usage (2)
+
 ```tsx
 import * as React from 'react';
 import { useSPFxPnPContext } from '@apvee/spfx-react-toolkit';
@@ -727,7 +737,7 @@ Client, effective URL and initialization outcome.
 
 ### Source (13)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPContext.ts:134](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPContext.ts#L134)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPContext.ts:210](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPContext.ts#L210)
 
 ## ListFilterFunction
 
@@ -1562,7 +1572,7 @@ import { useSPFxPnPList } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (16)
 
-#### Basic usage
+#### Basic usage (3)
 
 ```tsx
 import * as React from 'react';
@@ -1580,11 +1590,17 @@ function Tasks() {
       setFailure(failure instanceof Error ? failure.message : String(failure));
     }
   };
-  return <>
-    <button disabled={tasks.loading} onClick={() => void run()}>Load tasks</button>
-    {(failure ?? tasks.error?.message) && <span role="alert">{failure ?? tasks.error?.message}</span>}
-    <pre>{JSON.stringify(result)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={tasks.loading} onClick={() => void run()}>
+        Load tasks
+      </button>
+      {(failure ?? tasks.error?.message) && (
+        <span role="alert">{failure ?? tasks.error?.message}</span>
+      )}
+      <pre>{JSON.stringify(result)}</pre>
+    </>
+  );
 }
 ```
 
@@ -1744,7 +1760,7 @@ Contract: see [SPFxPnPListInfo.updateBatch](pnpjs.md#spfxpnplistinfo).
 
 ### Source (31)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPList.ts:309](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPList.ts#L309)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPList.ts:629](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPList.ts#L629)
 
 ## useSPFxPnPListById
 
@@ -1770,12 +1786,17 @@ import { useSPFxPnPListById } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (17)
 
+#### Basic usage (4)
+
 ```tsx
 import * as React from 'react';
 import { useSPFxPnPListById } from '@apvee/spfx-react-toolkit';
 
 function Example() {
-  const { query, items, error, loading } = useSPFxPnPListById<{ Id: number; Title: string }>('11111111-2222-3333-4444-555555555555', { pageSize: 50 });
+  const { query, items, error, loading } = useSPFxPnPListById<{
+    Id: number;
+    Title: string;
+  }>('11111111-2222-3333-4444-555555555555', { pageSize: 50 });
   const [failure, setFailure] = React.useState<string>();
   const run = async () => {
     setFailure(undefined);
@@ -1785,11 +1806,17 @@ function Example() {
       setFailure(failure instanceof Error ? failure.message : String(failure));
     }
   };
-  return <>
-    <button disabled={loading} onClick={() => void run()}>Load</button>
-    {(failure ?? error?.message) && <span role="alert">{failure ?? error?.message}</span>}
-    <pre>{JSON.stringify(items)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={loading} onClick={() => void run()}>
+        Load
+      </button>
+      {(failure ?? error?.message) && (
+        <span role="alert">{failure ?? error?.message}</span>
+      )}
+      <pre>{JSON.stringify(items)}</pre>
+    </>
+  );
 }
 ```
 
@@ -1921,7 +1948,7 @@ Contract: see [SPFxPnPListInfo.updateBatch](pnpjs.md#spfxpnplistinfo).
 
 ### Source (32)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPListById.ts:49](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPListById.ts#L49)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPListById.ts:145](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPListById.ts#L145)
 
 ## useSPFxPnPListByPath
 
@@ -1947,12 +1974,17 @@ import { useSPFxPnPListByPath } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (18)
 
+#### Basic usage (5)
+
 ```tsx
 import * as React from 'react';
 import { useSPFxPnPListByPath } from '@apvee/spfx-react-toolkit';
 
 function Example() {
-  const { query, items, error, loading } = useSPFxPnPListByPath<{ Id: number; Title: string }>('Lists/Tasks', { pageSize: 50 });
+  const { query, items, error, loading } = useSPFxPnPListByPath<{
+    Id: number;
+    Title: string;
+  }>('Lists/Tasks', { pageSize: 50 });
   const [failure, setFailure] = React.useState<string>();
   const run = async () => {
     setFailure(undefined);
@@ -1962,11 +1994,17 @@ function Example() {
       setFailure(failure instanceof Error ? failure.message : String(failure));
     }
   };
-  return <>
-    <button disabled={loading} onClick={() => void run()}>Load</button>
-    {(failure ?? error?.message) && <span role="alert">{failure ?? error?.message}</span>}
-    <pre>{JSON.stringify(items)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={loading} onClick={() => void run()}>
+        Load
+      </button>
+      {(failure ?? error?.message) && (
+        <span role="alert">{failure ?? error?.message}</span>
+      )}
+      <pre>{JSON.stringify(items)}</pre>
+    </>
+  );
 }
 ```
 
@@ -2098,7 +2136,7 @@ Contract: see [SPFxPnPListInfo.updateBatch](pnpjs.md#spfxpnplistinfo).
 
 ### Source (33)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPListByPath.ts:49](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPListByPath.ts#L49)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPListByPath.ts:145](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPListByPath.ts#L145)
 
 ## useSPFxPnPListByUrl
 
@@ -2124,12 +2162,17 @@ import { useSPFxPnPListByUrl } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (19)
 
+#### Basic usage (6)
+
 ```tsx
 import * as React from 'react';
 import { useSPFxPnPListByUrl } from '@apvee/spfx-react-toolkit';
 
 function Example() {
-  const { query, items, error, loading } = useSPFxPnPListByUrl<{ Id: number; Title: string }>('/sites/projects/Lists/Tasks', { pageSize: 50 });
+  const { query, items, error, loading } = useSPFxPnPListByUrl<{
+    Id: number;
+    Title: string;
+  }>('/sites/projects/Lists/Tasks', { pageSize: 50 });
   const [failure, setFailure] = React.useState<string>();
   const run = async () => {
     setFailure(undefined);
@@ -2139,11 +2182,17 @@ function Example() {
       setFailure(failure instanceof Error ? failure.message : String(failure));
     }
   };
-  return <>
-    <button disabled={loading} onClick={() => void run()}>Load</button>
-    {(failure ?? error?.message) && <span role="alert">{failure ?? error?.message}</span>}
-    <pre>{JSON.stringify(items)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={loading} onClick={() => void run()}>
+        Load
+      </button>
+      {(failure ?? error?.message) && (
+        <span role="alert">{failure ?? error?.message}</span>
+      )}
+      <pre>{JSON.stringify(items)}</pre>
+    </>
+  );
 }
 ```
 
@@ -2275,7 +2324,7 @@ Contract: see [SPFxPnPListInfo.updateBatch](pnpjs.md#spfxpnplistinfo).
 
 ### Source (34)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPListByUrl.ts:49](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPListByUrl.ts#L49)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPListByUrl.ts:145](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPListByUrl.ts#L145)
 
 ## SPFxPnPSearchInfo
 
@@ -2485,7 +2534,7 @@ Promise resolving to array of suggestion strings
 
 ### Source (35)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:343](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L343)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:462](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L462)
 
 ## SPFxPnPSearchInfo.applyRefiner
 
@@ -2559,7 +2608,7 @@ Promise resolving when filtered search is complete
 
 ### Source (36)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:498](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L498)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:617](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L617)
 
 ## SPFxPnPSearchInfo.clearError
 
@@ -2579,7 +2628,7 @@ No value; initialization/context errors remain separate.
 
 ### Source (37)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:504](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L504)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:623](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L623)
 
 ## SPFxPnPSearchInfo.loadMore
 
@@ -2611,7 +2660,7 @@ New page.
 
 ### Source (38)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:438](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L438)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:557](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L557)
 
 ## SPFxPnPSearchInfo.refetch
 
@@ -2639,7 +2688,7 @@ Resolves after search success.
 
 ### Source (39)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:445](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L445)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:564](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L564)
 
 ## SPFxPnPSearchInfo.search
 
@@ -2680,7 +2729,7 @@ New result page even for obsolete completions.
 
 ### Source (40)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:351](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L351)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:470](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L470)
 
 ## SPFxPnPSearchInfo.search.options
 
@@ -2696,7 +2745,7 @@ Source-owned support type; no public named import.
 
 ### Source (41)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:353](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L353)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:472](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L472)
 
 ## SPFxPnPSearchInfo.suggest
 
@@ -2758,7 +2807,7 @@ Promise resolving to array of suggestion strings
 
 ### Source (42)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:396](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L396)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:515](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L515)
 
 ## SearchQueryBuilderFn
 
@@ -2878,7 +2927,7 @@ function Example() {
 
 ### Source (44)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:297](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L297)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:416](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L416)
 
 ## SearchRefiner.entries
 
@@ -2896,7 +2945,7 @@ Source-owned support type; no public named import.
 
 ### Source (45)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:306](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L306)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:425](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L425)
 
 ## SearchResult
 
@@ -2944,7 +2993,7 @@ interface SearchResult<T = Record<string, string>>
 
 ### Source (46)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:242](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L242)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:361](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L361)
 
 ## SearchVerticals
 
@@ -2964,6 +3013,8 @@ import { SearchVerticals } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (28)
 
+#### Search People with an explicit builder
+
 ```tsx
 import * as React from 'react';
 import { useSPFxPnPSearch } from '@apvee/spfx-react-toolkit';
@@ -2977,16 +3028,24 @@ function PeopleSearch() {
   const findPeople = async () => {
     setFailure(undefined);
     try {
-      setPeople(await search(builder => builder.text('john').sourceId(SearchVerticals.People)));
+      setPeople(
+        await search(builder => builder.text('john').sourceId(SearchVerticals.People))
+      );
     } catch (failure) {
       setFailure(failure instanceof Error ? failure.message : String(failure));
     }
   };
-  return <>
-    <button disabled={loading} onClick={() => void findPeople()}>Find people</button>
-    {(failure ?? error?.message) && <span role="alert">{failure ?? error?.message}</span>}
-    <pre>{JSON.stringify(people)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={loading} onClick={() => void findPeople()}>
+        Find people
+      </button>
+      {(failure ?? error?.message) && (
+        <span role="alert">{failure ?? error?.message}</span>
+      )}
+      <pre>{JSON.stringify(people)}</pre>
+    </>
+  );
 }
 ```
 
@@ -3010,7 +3069,7 @@ SearchVerticals: { readonly All: undefined; readonly People: "b09a7990-05ea-4af9
 
 ### Source (47)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:82](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L82)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:201](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L201)
 
 ## SearchVerticals.All
 
@@ -3037,7 +3096,7 @@ SearchVerticals.All: undefined
 
 ### Source (48)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:86](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L86)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:205](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L205)
 
 ## SearchVerticals.Conversations
 
@@ -3064,7 +3123,7 @@ SearchVerticals.Conversations: "6e71030e-5e16-4406-9bff-9c1829843083"
 
 ### Source (49)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:111](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L111)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:230](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L230)
 
 ## SearchVerticals.Documents
 
@@ -3091,7 +3150,7 @@ SearchVerticals.Documents: "8413cd39-2156-4e00-b54d-11efd9abdb89"
 
 ### Source (50)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:106](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L106)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:225](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L225)
 
 ## SearchVerticals.Pages
 
@@ -3118,7 +3177,7 @@ SearchVerticals.Pages: "5e34578e-4d68-4783-8c79-1f07d10bed4f"
 
 ### Source (51)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:116](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L116)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:235](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L235)
 
 ## SearchVerticals.People
 
@@ -3145,7 +3204,7 @@ SearchVerticals.People: "b09a7990-05ea-4af9-81ef-edfab16c4e31"
 
 ### Source (52)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:91](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L91)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:210](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L210)
 
 ## SearchVerticals.Sites
 
@@ -3172,7 +3231,7 @@ SearchVerticals.Sites: "e1327b9c-2b8c-4b23-99c9-3730cb29c3f7"
 
 ### Source (53)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:101](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L101)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:220](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L220)
 
 ## SearchVerticals.Videos
 
@@ -3199,7 +3258,7 @@ SearchVerticals.Videos: "38403c8c-3975-41a8-826e-717f2d41568a"
 
 ### Source (54)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:96](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L96)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:215](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L215)
 
 ## UseSPFxPnPSearchOptions
 
@@ -3323,7 +3382,7 @@ function Example() {
 
 ### Source (55)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:134](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L134)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:253](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L253)
 
 ## useSPFxPnPSearch
 
@@ -3346,14 +3405,17 @@ import { useSPFxPnPSearch } from '@apvee/spfx-react-toolkit/hooks';
 
 ### Examples (34)
 
-#### Basic usage (2)
+#### Basic usage (7)
 
 ```tsx
 import * as React from 'react';
 import { useSPFxPnPSearch } from '@apvee/spfx-react-toolkit';
 
 function SearchDocuments() {
-  const search = useSPFxPnPSearch<{ Title: string }>({ pageSize: 25, refiners: 'FileType' });
+  const search = useSPFxPnPSearch<{ Title: string }>({
+    pageSize: 25,
+    refiners: 'FileType'
+  });
   const [documents, setDocuments] = React.useState<unknown>();
   const [failure, setFailure] = React.useState<string>();
   const findDocuments = async () => {
@@ -3364,11 +3426,17 @@ function SearchDocuments() {
       setFailure(failure instanceof Error ? failure.message : String(failure));
     }
   };
-  return <>
-    <button disabled={search.loading} onClick={() => void findDocuments()}>Search</button>
-    {(failure ?? search.error?.message) && <span role="alert">{failure ?? search.error?.message}</span>}
-    <pre>{JSON.stringify(documents)}</pre>
-  </>;
+  return (
+    <>
+      <button disabled={search.loading} onClick={() => void findDocuments()}>
+        Search
+      </button>
+      {(failure ?? search.error?.message) && (
+        <span role="alert">{failure ?? search.error?.message}</span>
+      )}
+      <pre>{JSON.stringify(documents)}</pre>
+    </>
+  );
 }
 ```
 
@@ -3486,4 +3554,4 @@ Contract: see [SPFxPnPSearchInfo.suggest](pnpjs.md#spfxpnpsearchinfo).
 
 ### Source (56)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:561](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L561)
+[packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts:975](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxPnPSearch.ts#L975)

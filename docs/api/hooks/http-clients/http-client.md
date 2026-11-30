@@ -409,4 +409,4 @@ Contract: see [SPFxHttpClientInfo.isReady](http-client.md#spfxhttpclientinfo).
 
 ### Source (5)
 
-[packages/spfx-react-toolkit/src/hooks/useSPFxHttpClient.ts:212](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxHttpClient.ts#L212)
+[packages/spfx-react-toolkit/src/hooks/useSPFxHttpClient.ts:300](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/hooks/useSPFxHttpClient.ts#L300)

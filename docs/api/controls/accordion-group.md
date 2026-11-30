@@ -34,10 +34,17 @@ import { AccordionGroup } from '@apvee/spfx-react-toolkit/controls/accordion-gro
 
 ### Examples
 
+#### Compose retained preference disclosures
+
 ```tsx
 import * as React from 'react';
 import { AccordionGroup } from '@apvee/spfx-react-toolkit';
-<AccordionGroup title="Preferences" defaultOpenItems={['profile']}><AccordionGroup.Item value="profile" title="Profile">Details</AccordionGroup.Item></AccordionGroup>
+
+<AccordionGroup title="Preferences" defaultOpenItems={['profile']}>
+  <AccordionGroup.Item value="profile" title="Profile">
+    Details
+  </AccordionGroup.Item>
+</AccordionGroup>;
 ```
 
 ### Signatures
@@ -110,7 +117,7 @@ An item div with semantic heading, trigger and associated panel.
 
 ### Source
 
-[packages/spfx-react-toolkit/src/controls/accordion-group/accordion-group.tsx:108](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/accordion-group/accordion-group.tsx#L108)
+[packages/spfx-react-toolkit/src/controls/accordion-group/accordion-group.tsx:205](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/accordion-group/accordion-group.tsx#L205)
 
 ## AccordionGroup.Item
 
@@ -188,7 +195,7 @@ ReactElement<any, string | JSXElementConstructor<any>>
 
 ### Source (2)
 
-[packages/spfx-react-toolkit/src/controls/accordion-group/accordion-group.tsx:121](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/accordion-group/accordion-group.tsx#L121)
+[packages/spfx-react-toolkit/src/controls/accordion-group/accordion-group.tsx:218](https://github.com/apvee/spfx-react-toolkit/blob/main/packages/spfx-react-toolkit/src/controls/accordion-group/accordion-group.tsx#L218)
 
 ## AccordionGroupHeadingLevel
 
