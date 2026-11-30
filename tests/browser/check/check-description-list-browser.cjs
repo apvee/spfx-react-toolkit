@@ -1,8 +1,6 @@
-const { startFixtureServer } = require('../helpers/fixture-server.cjs');
-const { withBrowserCleanup } = require('../helpers/browser-runtime.cjs');
+const { verifyIsolatedFixture } = require('../helpers/isolated-fixture-browser.cjs');
 const { descriptionListProduct } = require('../../fixtures/demo-control-isolation/task3-product.browser.cjs');
 // Run the actual sample through isolated source and compiled library boundaries.
-const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
@@ -10,13 +8,8 @@ const root = path.resolve(__dirname, '../../..');
 const evidence = path.resolve(process.env.DESCRIPTION_LIST_BROWSER_EVIDENCE || path.join(root, 'temp/verification/description-list'));
 
 async function verify(boundary) {
-  return withBrowserCleanup(async defer => {
-    const directory = path.join(root, 'temp', boundary === 'source' ? 'sx-browser' : 'styles-panel-browser');
-    const server = await startFixtureServer({ directory, files: { '/': 'index.html', '/fixture.js': 'fixture.js', '/fixture.js.map': 'fixture.js.map' } });
-    defer(() => server.close());
-    let browser;
-    const checks = [], errors = [], warnings = [];
-    const check = (name, value, expected) => { assert.deepEqual(value, expected, name); checks.push(name); };
+  const viewport = { width: 1280, height: 1100 };
+  return verifyIsolatedFixture({ root, boundary, chromium, viewport }, async ({ page, url, check }) => {
     const geometry = list => list.evaluate(node => {
       const terms = [...node.querySelectorAll('dt')], definitions = [...node.querySelectorAll('dd')];
       const term = terms[0]?.getBoundingClientRect(), value = definitions[0]?.getBoundingClientRect();
@@ -28,12 +21,6 @@ async function verify(boundary) {
         terms: terms.length, definitions: definitions.length,
       };
     });
-    browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
-    defer(() => browser.close());
-    const page = await browser.newPage({ viewport: { width: 1280, height: 1100 } });
-    page.on('pageerror', error => errors.push(error.message));
-    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); if (message.type() === 'warning') warnings.push(message.text()); });
-    const url = server.url;
     await descriptionListProduct(page, { url, check });
     await page.goto(url);
     await page.getByRole('button', { name: 'Independent RTL instance', exact: true }).click();
@@ -156,9 +143,7 @@ async function verify(boundary) {
     check('collapsed independent counter inaccessible', await secondary.getByRole('button', { name: 'secondary A: 1', exact: true }).evaluate(node => node.closest('.fui-AccordionPanel').hasAttribute('inert')), true);
     await page.getByRole('button', { name: 'Independent RTL instance', exact: true }).click();
     check('independent counter retained after collapse', await secondary.getByRole('button', { name: 'secondary A: 1', exact: true }).count(), 1);
-    check('console errors', errors, []);
-    check('console warnings', warnings, []);
-    return { boundary, url, checks, errors, warnings, browser: browser.version(), containerWidths: [320, 479, 480, 639, 640, 900] };
+    return { containerWidths: [320, 479, 480, 639, 640, 900] };
   });
 }
 async function main() {

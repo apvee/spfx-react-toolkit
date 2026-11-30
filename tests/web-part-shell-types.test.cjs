@@ -1,17 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const { assertTypeFixture } = require('./fixtures/assert-type-fixture.cjs');
 const ts = require('typescript');
 const fs = require('node:fs');
 
 test('generic Shell API preserves instance properties and native ref without alternate title/engine pathways', () => {
-  const program = ts.createProgram([path.resolve(__dirname, 'fixtures/web-part-shell-types.tsx')], {
-    noEmit: true, strict: true, skipLibCheck: true, target: ts.ScriptTarget.ES2020,
-    module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.NodeJs,
-    jsx: ts.JsxEmit.React, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'],
-  });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, { getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n' }));
+  assertTypeFixture([path.resolve(__dirname, 'fixtures/web-part-shell-types.tsx')]);
 });
 
 test('metadata is fresh and additive, marks only plain title and has no runtime SPFx imports', () => {

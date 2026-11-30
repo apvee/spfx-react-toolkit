@@ -1,8 +1,6 @@
-const { startFixtureServer } = require('../helpers/fixture-server.cjs');
-const { withBrowserCleanup } = require('../helpers/browser-runtime.cjs');
+const { verifyIsolatedFixture } = require('../helpers/isolated-fixture-browser.cjs');
 const { paginationProduct } = require('../../fixtures/demo-control-isolation/task3-product.browser.cjs');
 // Exercise the actual sample against both source and compiled library boundaries.
-const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
@@ -11,23 +9,8 @@ const root = path.resolve(__dirname, '../../..');
 const evidence = path.resolve(process.env.PAGINATION_BROWSER_EVIDENCE || path.join(root, 'temp/verification/pagination'));
 
 async function verify(boundary) {
-  return withBrowserCleanup(async defer => {
-    const directory = path.join(root, 'temp', boundary === 'source' ? 'sx-browser' : 'styles-panel-browser');
-    const server = await startFixtureServer({ directory, files: { '/': 'index.html', '/fixture.js': 'fixture.js', '/fixture.js.map': 'fixture.js.map' } });
-    defer(() => server.close());
-    const url = server.url;
-    let browser;
-    const checks = [], errors = [], warnings = [];
-    const check = (name, value, expected) => { assert.deepEqual(value, expected, name); checks.push(name); };
-    browser = await chromium.launch({ headless: true,
-        executablePath: process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
-    defer(() => browser.close());
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
-    page.on('pageerror', error => errors.push(error.message));
-    page.on('console', message => {
-      if (message.type() === 'error') errors.push(message.text());
-      if (message.type() === 'warning') warnings.push(message.text());
-    });
+  const viewport = { width: 1440, height: 1100 };
+  return verifyIsolatedFixture({ root, boundary, chromium, viewport }, async ({ page, url, check }) => {
     await paginationProduct(page, { url, check });
     await page.goto(url);
     await page.getByRole('button', { name: 'Independent RTL instance', exact: true }).click();
@@ -207,9 +190,7 @@ async function verify(boundary) {
     await page.getByRole('button', { name: 'Independent RTL instance', exact: true }).click();
     check('independent page retained after collapse', (await secondary.locator('[data-pagination-demo=summary]').textContent()).trim(), 'Page 2: items 6–10 of 23.');
     check('primary results isolated after secondary change', await summary.textContent(), primarySummary);
-    check('console errors', errors, []);
-    check('console warnings', warnings, []);
-    return { boundary, url, checks, errors, warnings, browser: browser.version(), viewports: [{ width: 1440, height: 1100 }, { width: 320, height: 850 }] };
+    return { viewports: [viewport, { width: 320, height: 850 }] };
   });
 }
 

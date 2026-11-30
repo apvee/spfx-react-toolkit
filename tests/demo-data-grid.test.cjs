@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { assertDemoCardRegions } = require('./fixtures/demo-control-isolation/region-assertions.cjs');
 const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
 const base = 'apps/spfx-react-toolkit-test/src/webparts/spFxReactToolkitTest/components/';
 
@@ -30,14 +31,11 @@ test('DataGrid sample covers the complete family with consumer-owned observable 
   assert.doesNotMatch(panel, /style=|DataGrid\.View|\/lib\/|createDataGrid<DemoRow>\(\).*=>/);
 });
 
- test('demo configuration, preview and retained diagnostics use shared v9 regions', () => {
-  const panel = fs.readFileSync('tests/fixtures/demo-control-isolation/data-grid-regressions.tsx', 'utf8');
-  assert.match(panel, /<DemoCard/);
-  assert.match(panel, /controls=\{/);
-  assert.match(panel, /diagnostics=\{/);
+test('DataGrid configuration, preview and retained diagnostics use shared v9 regions', () => {
+  const panel = read('tests/fixtures/demo-control-isolation/data-grid-regressions.tsx');
+  assertDemoCardRegions(panel);
   assert.match(panel, /<DemoAccordionPanel/);
-  assert.doesNotMatch(panel, /<(input|select|textarea|button|details)\b/);
- });
+});
 
 
 test('DataGrid scenario separates configuration commands, outcomes and advanced diagnostics', () => {

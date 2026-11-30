@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
+const { assertDemoCardRegions } = require('./fixtures/demo-control-isolation/region-assertions.cjs');
+const { scenario } = require('./fixtures/executable-examples/cards-description-list.cjs');
 const base = path.resolve(__dirname, '../apps/spfx-react-toolkit-test/src/webparts/spFxReactToolkitTest/components');
 const readPanel = () => fs.readFileSync(path.resolve(__dirname, 'fixtures/demo-control-isolation/pagination-regressions.tsx'), 'utf8');
 
@@ -41,18 +43,15 @@ test('Pagination demo exposes result navigation and consumer lifecycle acceptanc
   assert.match(panel, /initialRtl = false/);
 });
 
- test('demo configuration, preview and retained diagnostics use shared v9 regions', () => {
-  const panel = fs.readFileSync('tests/fixtures/demo-control-isolation/pagination-regressions.tsx', 'utf8');
-  assert.match(panel, /<DemoCard/);
-  assert.match(panel, /controls=\{/);
-  assert.match(panel, /diagnostics=\{/);
+test('Pagination configuration, preview and retained diagnostics use shared v9 regions', () => {
+  const panel = readPanel();
+  assertDemoCardRegions(panel);
   assert.doesNotMatch(panel, /Independent RTL instance/);
-  assert.doesNotMatch(panel, /<(input|select|textarea|button|details)\b/);
- });
+});
 
 
 test('Product scenario owns one configuration and selectable variants without comparison galleries', () => {
-  const product = fs.readFileSync(path.resolve(__dirname, '../apps/spfx-react-toolkit-test/src/webparts/spFxReactToolkitTest/components/generated/jsdoc-examples/a07f48c5bc9c9b2205540773cc72cbeeadb752470bb6c3e67ff22ec10c3e5ee0.tsx'), 'utf8');
+  const { source: product } = scenario('Browse orders across pagination modes', 'packages/spfx-react-toolkit/src/controls/pagination/pagination.tsx#Pagination');
   const compiler = require('typescript');
   const parsed = compiler.createSourceFile('product.tsx', product, compiler.ScriptTarget.Latest, true, compiler.ScriptKind.TSX);
   const cards = []; let createInRender = false;
@@ -81,5 +80,4 @@ test('source-owned Pagination pilots and advanced modes retain independent confo
     assert.ok(source.includes(`@scenario ${title}\n`));
     assert.ok(catalogue.includes(`"title": "${title}"`));
   }
-  for (const mode of ['unknown', 'cursor', 'loadMore']) assert.ok(readPanel().includes(`value="${mode}"`), `${mode} residual remains active`);
 });

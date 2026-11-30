@@ -1,7 +1,7 @@
 const test = require('node:test');
+const { assertTypeFixture } = require('./fixtures/assert-type-fixture.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const ts = require('typescript');
 const h = require('./fixtures/form-selection-harness.cjs');
 test.before(h.setup); test.after(h.cleanup);
 function owner(member, defaults, props, rootProps={}) {
@@ -50,7 +50,7 @@ test('Repeated localized announcements produce fresh live updates and resets do 
  const f=array([],{strings:{empty:'Vuoto',added:()=> 'Aggiornato',removed:()=> 'Aggiornato'}});try{assert.ok(f.host.textContent.includes('Vuoto'));h.click(button(f.host,'Add item'));const live=f.host.querySelector('[aria-live="polite"]');const first=live.firstElementChild;assert.equal(live.textContent,'Aggiornato');h.click(button(f.host,'Remove Item 1'));assert.equal(live.textContent,'Aggiornato');assert.notEqual(live.firstElementChild,first);const add=button(f.host,'Add item');add.focus();h.act(()=>f.methods.reset({rows:[{text:'reset'}]}));assert.equal(document.activeElement,add);}finally{f.close();}
 });
 test('Section declarations retain relative model inference and reject invalid configuration',()=>{
- const program=ts.createProgram([path.resolve(__dirname, '../packages/spfx-react-toolkit/src/localization/native-resources.internal.d.ts'), path.resolve(__dirname,'fixtures/form-sections-types.tsx')],{noEmit:true,strict:true,skipLibCheck:true,target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.NodeJs,jsx:ts.JsxEmit.React,lib:['lib.es2020.d.ts','lib.dom.d.ts']});const diagnostics=ts.getPreEmitDiagnostics(program);assert.equal(diagnostics.length,0,ts.formatDiagnosticsWithColorAndContext(diagnostics,{getCanonicalFileName:file=>file,getCurrentDirectory:()=>process.cwd(),getNewLine:()=> '\n'}));
+ assertTypeFixture([path.resolve(__dirname, '../packages/spfx-react-toolkit/src/localization/native-resources.internal.d.ts'), path.resolve(__dirname,'fixtures/form-sections-types.tsx')]);
 });
 test('Whitespace-only legends are rejected unless an explicit name is supplied',()=>{
  const F=h.suite('ObjectSection');h.rejectsRender(()=>h.mount(h.React.createElement(F.Root,{defaultValues:{customer:{}},onSubmit:()=>{}},h.React.createElement(F.ObjectSection,{name:'customer',title:'   ',children:()=>undefined}))),/accessible name/);

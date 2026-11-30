@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { assertTypeFixture } = require('./fixtures/assert-type-fixture.cjs');
 const assert = require('node:assert/strict');
 const harness = require('./fixtures/form-selection-harness.cjs');
 let React, act, api, environment;
@@ -37,8 +38,7 @@ test('FileInput disabled ancestry guards Browse, Clear and native events', () =>
  } finally { f.close(); }
 });
 test('FileInput types enforce full nullable domain, native callbacks and actual ref', () => {
- const ts = require('typescript'); const path = require('node:path'); const program = ts.createProgram([path.resolve(__dirname, '../packages/spfx-react-toolkit/src/localization/native-resources.internal.d.ts'), path.resolve(__dirname, 'fixtures/form-file-types.tsx')], { noEmit: true, strict: true, skipLibCheck: true, target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.NodeJs, jsx: ts.JsxEmit.React, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'] });
- const diagnostics = ts.getPreEmitDiagnostics(program); assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, { getCanonicalFileName: f => f, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n' }));
+ const path = require('node:path'); assertTypeFixture([path.resolve(__dirname, '../packages/spfx-react-toolkit/src/localization/native-resources.internal.d.ts'), path.resolve(__dirname, 'fixtures/form-file-types.tsx')]);
 });
 
 test('Form file dictionary supplies Browse and Clear with explicit direct-label precedence', () => {

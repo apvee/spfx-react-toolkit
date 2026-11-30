@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { assertTypeFixture } = require('./fixtures/assert-type-fixture.cjs');
 const assert = require('node:assert/strict');
 const harness = require('./fixtures/formatted-text-harness.cjs');
 let React, act, api, dom;
@@ -147,10 +148,8 @@ test('DatePicker uses copied readonly localization strings and formatting with t
   finally { f.close(); }
 });
 test('public date/time types preserve nullable models, refs, callbacks and scoped DateTime parts', () => {
-  const ts = require('typescript'); const path = require('node:path');
-  const program = ts.createProgram([path.resolve(__dirname, '../packages/spfx-react-toolkit/src/localization/native-resources.internal.d.ts'), path.resolve(__dirname, 'fixtures/form-date-time-types.tsx')], { noEmit: true, strict: true, skipLibCheck: true, target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.NodeJs, jsx: ts.JsxEmit.React, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'] });
-  const diagnostics = ts.getPreEmitDiagnostics(program);
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, { getCanonicalFileName: file => file, getCurrentDirectory: () => process.cwd(), getNewLine: () => '\n' }));
+  const path = require('node:path');
+  assertTypeFixture([path.resolve(__dirname, '../packages/spfx-react-toolkit/src/localization/native-resources.internal.d.ts'), path.resolve(__dirname, 'fixtures/form-date-time-types.tsx')]);
 });
 for (const member of ['DatePicker', 'TimePicker']) test(`${member} disabled scope prevents commits and same-value reset retains focused native target`, async () => {
   const F = api.createForm(); let methods; let enable; const ref = React.createRef(); const initial = member === 'DatePicker' ? initialDate : initialTime; let changes = 0;

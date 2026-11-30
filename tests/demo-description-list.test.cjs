@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
+const { assertDemoCardRegions } = require('./fixtures/demo-control-isolation/region-assertions.cjs');
 
 test('DescriptionList is available through its generated owner scenario', () => {
   const { entry } = require('./fixtures/executable-examples/cards-description-list.cjs').scenario('Inspect responsive metadata with data and compound APIs');
@@ -45,14 +46,11 @@ test('Description List demo retains the acceptance scenarios used for rendered h
   assert.match(panel, /initialRtl = false/);
 });
 
- test('demo configuration, preview and retained diagnostics use shared v9 regions', () => {
-  const panel = fs.readFileSync('tests/fixtures/demo-control-isolation/description-list-regressions.tsx', 'utf8');
-  assert.match(panel, /<DemoCard/);
-  assert.match(panel, /controls=\{/);
-  assert.match(panel, /diagnostics=\{/);
+test('DescriptionList configuration, preview and retained diagnostics use shared v9 regions', () => {
+  const panel = fs.readFileSync(path.resolve(__dirname, 'fixtures/demo-control-isolation/description-list-regressions.tsx'), 'utf8');
+  assertDemoCardRegions(panel);
   assert.doesNotMatch(panel, /Independent RTL instance/);
-  assert.doesNotMatch(panel, /<(input|select|textarea|button|details)\b/);
- });
+});
 
 
 test('source metadata scenario owns regions and its data/compound variant', () => {
