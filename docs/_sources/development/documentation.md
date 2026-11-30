@@ -21,7 +21,7 @@ Write each prose paragraph on a single source line and let the editor or rendere
 | Essential authenticated host checklist | `docs/_sources/development/sharepoint-validation/INDEX.md` | `docs/development/sharepoint-validation/INDEX.md` |
 | Executable scenario modules and lazy catalog in the private sample | Owning JSDoc `@scenario` blocks | `components/generated/jsdoc-examples/*.tsx` and `catalogue.ts` |
 | LLM discovery | Source metadata, discovered routes and package metadata | Root `llms.txt` |
-| Dated reviews, results and evidence | Local `.docs/maintenance/` (plans in `.docs/superpowers/`) | None; never generator inputs |
+| Internal plans, reviews and verification evidence | Local `.docs/maintenance/` | None. Generation excludes these files. |
 
 Keep reusable test inputs in versioned `tests/fixtures/`, never local evidence. Public guides must remain useful without ignored files. Generated files carry an ownership marker and are not edited manually. A page containing human prose remains generated when that prose comes from an editorial source. The package README is generated from the root README, not maintained independently.
 
