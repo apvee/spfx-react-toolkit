@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { validatePublicLinks } = require('../scripts/docs/documentation-guides.cjs');
+const { markdownAnchors } = require('../scripts/docs/documentation-markdown.cjs');
 
 function writeConfig(root) {
   fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'es2020', module: 'commonjs', strict: true, types: [], skipLibCheck: true }, include: ['src/**/*.ts'] }));
@@ -138,16 +140,14 @@ test('Markdown examples reject unavailable public imports while leaving literal 
   assert.ok(invalid.some(message => message.includes('controls/private')));
 });
 
-test('local link verification checks fragments, duplicate headings and explicit anchor targets', t => {
-  assert.equal(typeof documentation.findBrokenLinks, 'function');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'toolkit-docs-links-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(root, 'target.md'), '# Reference\n\n## Signature\n\n## Signature\n\n<a id="custom-target"></a>\n\n```md\n## Not a heading\n```\n');
+test('local link verification checks fragments, duplicate headings and explicit anchor targets', () => {
+  const target = '# Reference\n\n## Signature\n\n## Signature\n\n<a id="custom-target"></a>\n\n```md\n## Not a heading\n```\n';
   const source = '[Valid](target.md#signature-1) [Custom](target.md#custom-target) [Bad](target.md#not-a-heading) [Missing](absent.md)';
-  fs.writeFileSync(path.join(root, 'index.md'), source);
-  assert.deepEqual(documentation.findBrokenLinks(root, ['index.md']), [
-    'index.md: target.md#not-a-heading',
-    'index.md: absent.md',
+  const targets = [{ route: 'target.md', kind: 'markdown', anchors: markdownAnchors(target) }];
+  const diagnostics = validatePublicLinks({ 'index.md': source }, targets);
+  assert.deepEqual(diagnostics.map(({ code, message }) => [code, message]), [
+    ['DOC_LINK_ANCHOR', 'Missing Markdown anchor: target.md#not-a-heading.'],
+    ['DOC_LINK_TARGET', 'Missing local link target: absent.md.'],
   ]);
 });
 
@@ -158,7 +158,7 @@ test('natural heading anchors preserve existing case, punctuation, Unicode and d
     '## foo.bar', '## FOOBAR', '## Über Déjà', '## _API Value_',
     '```md', '## Ignored.Heading', '```',
   ].join('\n');
-  assert.deepEqual([...documentation.markdownAnchors(headings)], [
+  assert.deepEqual(markdownAnchors(headings), [
     'reference', 'stageprops', 'widthpx', 'pagingoptions', 'stageprops-1',
     'widthpx-1', 'foo-bar', 'foobar', 'foobar-1', 'über-déjà', 'api-value',
   ]);

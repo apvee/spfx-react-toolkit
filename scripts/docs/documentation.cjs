@@ -2,7 +2,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
-const { markdownAnchors: collectMarkdownAnchors } = require('./documentation-markdown.cjs');
 const { renderPackageReadme } = require('./documentation-render.cjs');
 
 const defaultConfig = require('./documentation.config.cjs');
@@ -10,9 +9,8 @@ const { generateArtifacts, compareArtifacts, applyArtifacts } = require('./docum
 const { buildDocumentationModel } = require('./documentation-contract.cjs');
 const { sourceContext, checkedGraph } = require('./public-surface.helpers.cjs');
 
-function topLevelExports(graph, bindings, root, sourceRoot, config) {
+function topLevelExports(graph, model, bindings, root, sourceRoot) {
   const entities = new Map(graph.entities.map(entity => [entity.key, entity]));
-  const model = buildDocumentationModel(graph, config);
   return bindings.filter(binding => !binding.memberPath.length).map(binding => {
     const entity = entities.get(binding.entityKey);
     return { name: binding.exportedName, source: path.relative(sourceRoot, path.resolve(root, entity.source.file)).split(path.sep).join('/'),
@@ -24,14 +22,15 @@ function collectExports(entry) {
   const { root, config } = sourceContext(path.resolve(entry));
   const route = path.relative(root, path.resolve(entry)).split(path.sep).join('/');
   const graph = checkedGraph(root, config, { requestedSourceEntries: [route] });
-  return topLevelExports(graph, graph.entryQueries[route], root, path.dirname(entry), config).map(({ specifier, ...item }) => item);
+  const model = buildDocumentationModel(graph, config);
+  return topLevelExports(graph, model, graph.entryQueries[route], root, path.dirname(entry)).map(({ specifier, ...item }) => item);
 }
 function collectPackageExports(root, config = defaultConfig) {
   return projectPackageExports(checkedGraph(root, config), root, config);
 }
-function projectPackageExports(graph, root, config = defaultConfig) {
+function projectPackageExports(graph, root, config = defaultConfig, model = buildDocumentationModel(graph, config)) {
   const exports = new Map();
-  for (const { specifier, ...item } of topLevelExports(graph, graph.bindings, root, path.resolve(root, config.sourceRoot), config)) {
+  for (const { specifier, ...item } of topLevelExports(graph, model, graph.bindings, root, path.resolve(root, config.sourceRoot))) {
     const previous = exports.get(item.name);
     assert.ok(!previous || previous.source === item.source, `Ambiguous public export ${item.name}`);
     if (!previous) exports.set(item.name, { ...item, imports: [] });
@@ -42,44 +41,6 @@ function projectPackageExports(graph, root, config = defaultConfig) {
 function checkArtifacts(root, artifacts) {
   const diff = compareArtifacts(root, artifacts);
   return [...diff.missing, ...diff.changed, ...diff.orphan].sort();
-}
-
-function withoutFencedCode(source) {
-  let fence;
-  return source.split('\n').map(line => {
-    const marker = line.match(/^\s*(`{3,}|~{3,})/);
-    if (marker) {
-      if (!fence) fence = marker[1];
-      else if (marker[1][0] === fence[0] && marker[1].length >= fence.length) fence = undefined;
-      return '';
-    }
-    return fence ? '' : line;
-  }).join('\n');
-}
-
-function markdownAnchors(source) {
-  return new Set(collectMarkdownAnchors(source));
-}
-
-function findBrokenLinks(root, files) {
-  const broken = [];
-  const anchorCache = new Map();
-  for (const file of files) {
-    const source = withoutFencedCode(fs.readFileSync(path.join(root, file), 'utf8'));
-    for (const match of source.matchAll(/\]\(([^)]+)\)/g)) {
-      const target = match[1].split(/\s+["']/)[0];
-      if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(target)) continue;
-      const [relative, fragment] = target.split('#');
-      const resolved = path.resolve(root, path.dirname(file), decodeURIComponent(relative || path.basename(file)));
-      if (!fs.existsSync(resolved)) {
-        broken.push(`${file}: ${target}`);
-      } else if (fragment && resolved.endsWith('.md')) {
-        if (!anchorCache.has(resolved)) anchorCache.set(resolved, markdownAnchors(fs.readFileSync(resolved, 'utf8')));
-        if (!anchorCache.get(resolved).has(decodeURIComponent(fragment))) broken.push(`${file}: ${target}`);
-      }
-    }
-  }
-  return broken;
 }
 
 function findInvalidExampleImports(root, files, exports) {
@@ -153,8 +114,6 @@ function findInvalidExampleImports(root, files, exports) {
   return invalid;
 }
 
-const generatedArtifacts = generateArtifacts;
-
 function runCli(args = process.argv.slice(2), env = process.env) {
   assert.ok(args.length === 0 || (args.length === 1 && args[0] === '--check'), 'Usage: node scripts/docs/documentation.cjs [--check]');
   const configured = env.TOOLKIT_DOCS_MODE === undefined ? 'write' : env.TOOLKIT_DOCS_MODE;
@@ -172,4 +131,4 @@ if (require.main === module) {
   try { runCli(); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { renderPackageReadme, collectExports, collectPackageExports, projectPackageExports, checkArtifacts, generatedArtifacts, markdownAnchors, findBrokenLinks, findInvalidExampleImports, runCli };
+module.exports = { renderPackageReadme, collectExports, collectPackageExports, projectPackageExports, checkArtifacts, findInvalidExampleImports, runCli };

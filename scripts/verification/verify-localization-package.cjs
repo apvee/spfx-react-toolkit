@@ -7,10 +7,10 @@ const vm = require('node:vm');
 const { createRequire } = require('node:module');
 const { spawnSync } = require('node:child_process');
 const { scenarios, mutations } = require('../../tests/fixtures/localization-consumers/spfx-scenarios.cjs');
+const { parseBuildOutput } = require('./build-output.internal.cjs');
 const root = path.resolve(__dirname, '../..');
 const packageName = '@apvee/spfx-react-toolkit';
 const prefix = 'ApveeSpfxReactToolkit';
-const stripAnsi = text => text.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
 
 function readJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
 function writeJson(file, value) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(value, undefined, 2) + '\n'); }
@@ -20,13 +20,12 @@ function filesBelow(directory) {
     ? filesBelow(path.join(directory, item.name)) : [path.join(directory, item.name)]);
 }
 
-function strictResult(result, label) {
-  const output = stripAnsi((result.stdout ?? '') + '\n' + (result.stderr ?? ''));
-  const failureMarkers = output.match(/The build failed[^\n]*|Exiting with exit code:\s*[1-9]\d*[^\n]*|Error - [^\n]*/g) ?? [];
+function strictResult(result, label, diagnostics = parseBuildOutput(result)) {
+  const { output, failureMarkers } = diagnostics;
   assert.ifError(result.error);
   assert.equal(result.status, 0, `${label} exited ${result.status}\n${output}`);
   assert.deepEqual(failureMarkers, [], `${label} reported an inner build failure\n${output}`);
-  return { output, failureMarkers };
+  return diagnostics;
 }
 
 function readAmd(file) {
@@ -187,12 +186,12 @@ async function verifyLocalizationPackage({ consumerRoot, outputDir, only, proven
       if (fs.existsSync(path.join(project, 'dist'))) fs.cpSync(path.join(project, 'dist'), path.join(artifactDirectory, 'dist'), { recursive: true });
       let observed;
       let failure;
+      const diagnostics = parseBuildOutput(result);
       try {
-        strictResult(result, scenario.name);
+        strictResult(result, scenario.name, diagnostics);
         observed = inspectArtifacts(project, scenario, ids);
       } catch (error) { failure = error.message; }
-      const output = stripAnsi((result.stdout ?? '') + '\n' + (result.stderr ?? ''));
-      const failureMarkers = output.match(/The build failed[^\n]*|Exiting with exit code:\s*[1-9]\d*[^\n]*|Error - [^\n]*/g) ?? [];
+      const { failureMarkers } = diagnostics;
       const entry = { name: scenario.name, command: process.execPath, args, status: result.status, signal: result.signal, failureMarkers, durationMs: Date.now() - start, registeredIds, artifactDirectory: path.relative(outputDir, artifactDirectory), ...observed, failure };
       if (scenario.kind) {
         report.mutations.push(entry);

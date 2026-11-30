@@ -22,10 +22,17 @@ test('packed SPFx matrix covers import aliases, independent families, lazy edito
 
 test('strict Gulp result rejects nested failures even when the wrapper exits zero', () => {
   for (const marker of ['The build failed.', 'Exiting with exit code: 1', 'Error - [webpack] missing native asset']) {
-    assert.throws(() => strictResult({ status: 0, stdout: marker, stderr: '' }, 'probe'), /inner build failure/);
+    assert.throws(() => strictResult({ status: 0, stderr: `\x1b[31m${marker}\x1b[0m` }, 'probe'),
+      error => error.message.includes('inner build failure') && error.message.includes(marker) && !error.message.includes('\x1b'));
   }
   assert.throws(() => strictResult({ status: 1, stdout: '', stderr: 'failure' }, 'probe'), /exited 1/);
-  assert.deepEqual(strictResult({ status: 0, stdout: 'Finished subtask webpack', stderr: '' }, 'probe').failureMarkers, []);
+  const spawnError = new Error('spawn failed');
+  assert.throws(() => strictResult({ status: null, error: spawnError }, 'probe'),
+    error => error.actual === spawnError && error.message.includes('spawn failed'));
+  assert.deepEqual(strictResult({ status: 0, stdout: '\x1b[32mFinished subtask webpack\x1b[0m' }, 'probe'), {
+    output: 'Finished subtask webpack\n',
+    failureMarkers: [],
+  });
 });
 
 for (const [description, only, expected] of [

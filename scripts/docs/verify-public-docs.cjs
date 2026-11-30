@@ -2,19 +2,20 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const config = require('./documentation.config.cjs');
-const { generateArtifacts, applyArtifacts } = require('./documentation-artifacts.cjs');
-const { checkedGraph, projectPublicSurface, assertDocumentedSurface } = require('./public-surface.helpers.cjs');
-const { buildDocumentationModel, resolveDocumentationReference } = require('./documentation-contract.cjs');
+const { renderDocumentationArtifacts, applyArtifacts } = require('./documentation-artifacts.cjs');
+const { buildValidatedDocumentationContext } = require('./documentation-context.cjs');
+const { projectPublicSurface, assertDocumentedSurface } = require('./public-surface.helpers.cjs');
+const { resolveDocumentationReference } = require('./documentation-contract.cjs');
 const { projectPackageExports, findInvalidExampleImports } = require('./documentation.cjs');
 const root = path.resolve(__dirname, '../..');
 
 // Composition validates the complete source contracts, examples and virtual link
 // universe before the same read-only ArtifactSet comparison used by the CLI.
-const artifacts = generateArtifacts(root);
+const context = buildValidatedDocumentationContext(root, config);
+const { graph, model } = context;
+const artifacts = renderDocumentationArtifacts(root, context, config);
 const result = applyArtifacts(root, artifacts, 'check');
 assert.ok(result.ok, `Stale generated documentation: ${JSON.stringify(result.diff)}. Run npm run docs:generate.`);
-const graph = checkedGraph(root, config);
-const model = buildDocumentationModel(graph, config);
 const verified = new Set();
 for (const specifier of new Set(graph.bindings.map(binding => binding.specifier))) {
   const bindings = graph.bindings.filter(binding => binding.specifier === specifier);
@@ -36,7 +37,7 @@ function markdownFiles(directory) {
   });
 }
 const files = ['AGENTS.md', 'README.md', config.packageRoot + '/README.md', ...markdownFiles('docs')];
-const publicExports = projectPackageExports(graph, root);
+const publicExports = projectPackageExports(graph, root, config, model);
 assert.deepEqual(findInvalidExampleImports(root, files, publicExports), [], 'Unavailable imports in documentation examples');
 for (const route of markdownFiles('docs')) {
   const text = fs.readFileSync(path.join(root, route), 'utf8');

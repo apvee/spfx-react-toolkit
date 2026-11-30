@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { buildApiGraph, resolvePublicReference } = require('../scripts/docs/documentation-model.cjs');
+const { markdownAnchors } = require('../scripts/docs/documentation-markdown.cjs');
 const fixture = path.join(__dirname, 'fixtures/documentation/contracts');
 const config = { packageRoot: '.', sourceRoot: 'src', tsconfig: 'tsconfig.json' };
 let graph;
@@ -327,12 +328,11 @@ test('retains every public alias anchor separately from the canonical entity anc
 });
 
 test('model and checker agree on natural camel-case, dotted and formatted heading anchors', () => {
-  const { markdownAnchors } = require('../scripts/docs/documentation.cjs');
   const model = build();
   for (const [reference, expected] of [['PagingOptions', 'pagingoptions'], ['widget.Part', 'widgetpart']]) {
     const target = api().resolveDocumentationReference(model, reference);
     assert.equal(target.anchor, expected);
-    assert.ok(markdownAnchors(`## \`${reference}\`\n`).has(target.anchor));
+    assert.ok(markdownAnchors(`## \`${reference}\`\n`).includes(target.anchor));
   }
 });
 

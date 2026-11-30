@@ -4,7 +4,7 @@ const test = require('node:test');
 const { buildApiGraph, resolvePublicReference } = require('../scripts/docs/documentation-model.cjs');
 const { buildDocumentationModel, validateDocumentation, resolveDocumentationReference } = require('../scripts/docs/documentation-contract.cjs');
 const { renderApiPages, renderCatalog } = require('../scripts/docs/documentation-render.cjs');
-const { markdownAnchors } = require('../scripts/docs/documentation.cjs');
+const { markdownAnchors } = require('../scripts/docs/documentation-markdown.cjs');
 const config = { packageRoot: '.', sourceRoot: 'src', tsconfig: 'tsconfig.json' };
 const root = path.join(__dirname, 'fixtures/documentation/pilot-metadata');
 let graph, model;
@@ -42,7 +42,7 @@ test('runtime and type headings share one page with visible natural type qualifi
   assert.match(page, /\n## Compose \(type\)\n/);
   assert.match(page, /\n## compose\n/);
   assert.match(page, /\n## assemble\n/);
-  assert.ok(markdownAnchors(page).has('compose-type'));
+  assert.ok(markdownAnchors(page).includes('compose-type'));
   assert.match(page, /See \[Compose\]\(shared.md#compose-type\) and \[assemble\]\(shared.md#assemble\)/);
   assert.match(page, /import type \{ Compose \} from '@fixture\/pilot';/);
   assert.match(page, /import \{ assemble \} from '@fixture\/pilot';/);

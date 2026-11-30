@@ -6,7 +6,7 @@ const test = require('node:test');
 const MarkdownIt = require('markdown-it');
 const { buildApiGraph, resolvePublicReference } = require('../scripts/docs/documentation-model.cjs');
 const { buildDocumentationModel, bindingContractKey, resolveDocumentationReference } = require('../scripts/docs/documentation-contract.cjs');
-const { markdownAnchors } = require('../scripts/docs/documentation.cjs');
+const { markdownAnchors } = require('../scripts/docs/documentation-markdown.cjs');
 const fixture = path.join(__dirname, 'fixtures/documentation/render');
 const config = { packageRoot: '.', sourceRoot: 'src', tsconfig: 'tsconfig.json', repositoryUrl: 'https://github.com/fixture/render', repositoryRef: 'stable' };
 let model;
@@ -185,7 +185,7 @@ test('every public alias keeps its own heading and catalog row on a shared route
   const artifacts = api().renderApiPages(model, config);
   for (const page of model.pages) {
     const anchors = markdownAnchors(artifacts[page.route]);
-    for (const anchor of [...Object.values(page.anchors), ...Object.values(page.bindingAnchors)]) assert.ok(anchors.has(anchor), anchor);
+    for (const anchor of [...Object.values(page.anchors), ...Object.values(page.bindingAnchors)]) assert.ok(anchors.includes(anchor), anchor);
   }
   const catalog = api().renderCatalog(model, config);
   for (const name of ['Stage', 'action', 'perform', 'width.px']) assert.ok(catalog.includes('[`' + name + '`]'), name);
@@ -198,7 +198,7 @@ test('every public alias keeps its own heading and catalog row on a shared route
   const page = alias.pages.find(item => item.entityKeys.includes(action.entityKey));
   page.bindingAnchors[bindingContractKey(alias.graph.bindings.at(-1))] = 'a';
   const anchors = markdownAnchors(api().renderApiPages(alias, config)[page.route]);
-  assert.ok(anchors.has('action') && anchors.has('perform') && anchors.has('a'));
+  assert.ok(anchors.includes('action') && anchors.includes('perform') && anchors.includes('a'));
 });
 test('ambiguous public names are qualified, and conflicting natural anchors fail explicitly', () => {
   const copy = structuredClone(model);
@@ -287,7 +287,7 @@ test('real source pilot keeps Stage state/Popover constraints, Promise observati
   assert.equal(resolveDocumentationReference(actual, 'CreateForm').anchor, 'createform-type');
   assert.equal(resolveDocumentationReference(actual, 'createForm').anchor, 'createform');
   assert.equal(resolveDocumentationReference(actual, 'CreateForm').page.route, 'docs/api/controls/form.md');
-  assert.ok(markdownAnchors(factory).has('createform-type'));
+  assert.ok(markdownAnchors(factory).includes('createform-type'));
   const alias = reference('useStableCallback');
   assert.match(alias, /Alias of Fluent UI 9/);
   assert.match(alias, /useEventCallback\.ts/);

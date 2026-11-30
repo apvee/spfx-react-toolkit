@@ -248,7 +248,7 @@ test('round1 I1 heading anchors use rendered inline text across links, images, c
   const artifacts = { 'docs/guides/links.md': '# Links\n\n[One](../development/headings.md#read) [Two](../development/headings.md#read-1) [Entity](../development/headings.md#a--b) [Literals](../development/headings.md#code-image-tag)\n' };
   const targets = api().collectPublicTargets(root, { ...artifacts, 'docs/development/headings.md': manual }, config);
   assert.deepEqual(targets.find(target => target.route === 'docs/development/headings.md').anchors, ['read', 'read-1', 'a--b', 'code-image-tag']);
-  assert.deepEqual([...require('../scripts/docs/documentation.cjs').markdownAnchors(manual)], ['read', 'read-1', 'a--b', 'code-image-tag']);
+  assert.deepEqual(require('../scripts/docs/documentation-markdown.cjs').markdownAnchors(manual), ['read', 'read-1', 'a--b', 'code-image-tag']);
   assert.deepEqual(api().validatePublicLinks(artifacts, targets, config), []);
   artifacts['docs/guides/links.md'] += '\n[False anchor](../development/headings.md#readref)\n';
   assert.deepEqual(api().validatePublicLinks(artifacts, targets, config).map(item => item.code), ['DOC_LINK_ANCHOR']);
@@ -307,7 +307,6 @@ test('round1 I1 canonical legal underscore symbol headings retain model/render/c
   const output = render.renderApiPages(actual, config)[page.route];
   const anchors = require('../scripts/docs/documentation-markdown.cjs').markdownAnchors(output);
   assert.ok(anchors.includes(page.anchors[key]), page.anchors[key]);
-  assert.ok(require('../scripts/docs/documentation.cjs').markdownAnchors(output).has(page.anchors[key]));
 });
 test('round1 R2 discovery and localization inventory reads also reject outside canonical inputs', t => {
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'documentation-outside-source-'));

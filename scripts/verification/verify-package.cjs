@@ -12,6 +12,7 @@ const {measureTreeShaking, runInstalledGates, verifyContractMutations} = require
 const {verifyProductionRuntime} = require('./verify-production-runtime.cjs');
 const {verifyLocalizationPackage} = require('./verify-localization-package.cjs');
 const {createPackageArtifacts} = require('./package-artifacts.internal.cjs');
+const { parseBuildOutput } = require('./build-output.internal.cjs');
 const {getScenarioBlockRanges} = require('../docs/documentation-tsdoc.cjs');
 const root = path.resolve(__dirname, '../..');
 const library = path.join(root, 'packages/spfx-react-toolkit');
@@ -30,7 +31,6 @@ const lifecycle = (() => {
 })();
 const evidence = lifecycle.reports;
 const commandResults = [];
-const stripAnsi = text => text.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
 function run(args, cwd, { prepareMetadata = false } = {}) {
   let command = 'npm';
   const env = { ...process.env };
@@ -54,8 +54,7 @@ function run(args, cwd, { prepareMetadata = false } = {}) {
   const stderr = result.stderr ?? '';
   process.stdout.write(stdout);
   process.stderr.write(stderr);
-  const output = stripAnsi(stdout + '\n' + stderr);
-  const failureMarkers = output.match(/The build failed[^\n]*|Exiting with exit code:\s*[1-9]\d*[^\n]*|Error - [^\n]*/g) ?? [];
+  const { output, failureMarkers } = parseBuildOutput(result);
   const warnings = output.split('\n').filter(line => /\bwarn(?:ing)?\b|Browserslist:|\[baseline-browser-mapping\]/i.test(line));
   // The shared-peer command can exceed the filesystem's filename limit. The
   // sequence keeps truncated names unique; commands.json retains every argument.

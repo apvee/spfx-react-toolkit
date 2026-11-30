@@ -195,7 +195,7 @@ test('explicit explorer Reset restores focus after actual Shell body remount wit
   assert.equal(button(container, 'Example code').getAttribute('aria-expanded'), 'false');
   await require('react-dom/test-utils').act(async () => { Simulate.click(button(container, 'Example code')); });
   const authoredCode = container.querySelector('[data-example-source-code]').textContent;
-  assert.match(authoredCode, /export function Demo/);
+  assert.match(authoredCode, /export class ExampleWebPart extends BaseClientSideWebPart<Properties>/);
   assert.equal(appearance(), cardAppearance, 'source loading preserves the actual library Shell body');
   h.act(() => Simulate.click(button(container, 'Copy code')));
   assert.equal(appearance(), cardAppearance, 'copy dispatch preserves the actual library Shell body');
