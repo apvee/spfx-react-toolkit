@@ -8,7 +8,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 const { teamsLightTheme, teamsDarkTheme, teamsHighContrastTheme, webLightTheme } = require('@fluentui/react-theme');
 const root = path.resolve(__dirname, '../../..');
 const fixtureRoot = path.join(root, 'temp/styles-panel-browser');
-const output = path.resolve(process.env.STYLES_PANEL_EVIDENCE || (process.env.STYLES_PANEL_STAGE_ONLY === '1' ? '.docs/maintenance/evidence/stage' : process.env.STYLES_PANEL_SHELL_ONLY === '1' ? '.docs/maintenance/evidence/web-part-shell' : '.docs/maintenance/evidence/use-sx'));
+const output = path.resolve(process.env.STYLES_PANEL_EVIDENCE || path.join(root, (process.env.STYLES_PANEL_STAGE_ONLY === '1' ? 'temp/verification/stage' : process.env.STYLES_PANEL_SHELL_ONLY === '1' ? 'temp/verification/web-part-shell' : 'temp/verification/use-sx')));
 const label = process.env.STYLES_PANEL_LABEL || (process.env.STYLES_PANEL_STAGE_ONLY === '1' ? 'stage-compiled' : process.env.STYLES_PANEL_SHELL_ONLY === '1' ? 'shell-compiled' : 'task-5-ui-browser');
 const port = Number(process.env.STYLES_PANEL_PORT || 4320);
 let url = `http://127.0.0.1:${port}`;

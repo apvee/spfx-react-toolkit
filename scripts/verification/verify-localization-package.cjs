@@ -152,7 +152,7 @@ async function verifyLocalizationPackage({ consumerRoot, outputDir, only, proven
   const unknownNames = requestedScenarios.filter(name => !knownNames.has(name));
   assert.deepEqual(unknownNames, [], `Unknown SPFx localization scenarios: ${unknownNames.join(', ')}`);
   consumerRoot = fs.realpathSync(consumerRoot);
-  outputDir = path.resolve(outputDir ?? path.join(root, '.docs/maintenance/evidence/localization/spfx-package'));
+  outputDir = path.resolve(outputDir ?? path.join(root, 'temp/verification/localization/spfx-package'));
   fs.mkdirSync(outputDir, { recursive: true });
   const fromConsumer = createRequire(path.join(consumerRoot, 'package.json'));
   const installed = path.dirname(fromConsumer.resolve(packageName + '/package.json'));

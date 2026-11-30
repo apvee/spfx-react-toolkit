@@ -108,7 +108,7 @@ node tests/browser/build/build-migrated-slots-browser.cjs compiled
 node tests/browser/check/check-migrated-slots-browser.cjs compiled
 ```
 
-Bundles are `temp/migrated-slots-source` and `temp/migrated-slots-compiled`. The checker owns its allocated loopback server and browser. Its historical overrides are **`PLAYWRIGHT_MODULE`** (default Node resolution of `playwright`) and **`CHROME_PATH`** (default `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`), not the names used by the ordinary runners. `MIGRATED_SLOTS_EVIDENCE` overrides `.docs/maintenance/evidence/slot-migration`; successful completion writes `migrated-source-result.json` or `migrated-compiled-result.json` and mode-prefixed screenshots there. The fixture exercises emitted sample panels with the selected implementation and local service/host doubles; it does not establish authenticated host behavior. A failed assertion can prevent the final JSON from being written.
+Bundles are `temp/migrated-slots-source` and `temp/migrated-slots-compiled`. The checker owns its allocated loopback server and browser. Its historical overrides are **`PLAYWRIGHT_MODULE`** (default Node resolution of `playwright`) and **`CHROME_PATH`** (default `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`), not the names used by the ordinary runners. `MIGRATED_SLOTS_EVIDENCE` overrides `temp/verification/slot-migration`; successful completion writes `migrated-source-result.json` or `migrated-compiled-result.json` and mode-prefixed screenshots there. The fixture exercises emitted sample panels with the selected implementation and local service/host doubles; it does not establish authenticated host behavior. A failed assertion can prevent the final JSON from being written.
 
 #### Pickers compiled gallery and native adapters
 
@@ -120,7 +120,7 @@ node tests/browser/build/build-pickers-browser.cjs
 node tests/browser/check/check-pickers-browser.cjs
 ```
 
-The builder writes `temp/pickers-browser` with 56 compiled control/provider/Fluent layouts. The checker owns an allocated loopback server and tests the gallery plus native property-pane adapters. `PLAYWRIGHT_MODULE_PATH` selects an existing Playwright installation (default `playwright`); `CHROME_EXECUTABLE_PATH` selects Chrome (default macOS Google Chrome path above). `PICKERS_BROWSER_EVIDENCE` overrides `.docs/maintenance/evidence/pickers/dropdown`. Successful completion writes `verification.json` and screenshots, including `narrow-viewport.png`. SDK identities and REST transports are simulated, including pending/error/paging and hydration cases; native adapters here do not establish actual tenant reads, permissions or property-pane persistence.
+The builder writes `temp/pickers-browser` with 56 compiled control/provider/Fluent layouts. The checker owns an allocated loopback server and tests the gallery plus native property-pane adapters. `PLAYWRIGHT_MODULE_PATH` selects an existing Playwright installation (default `playwright`); `CHROME_EXECUTABLE_PATH` selects Chrome (default macOS Google Chrome path above). `PICKERS_BROWSER_EVIDENCE` overrides `temp/verification/pickers/dropdown`. Successful completion writes `verification.json` and screenshots, including `narrow-viewport.png`. SDK identities and REST transports are simulated, including pending/error/paging and hydration cases; native adapters here do not establish actual tenant reads, permissions or property-pane persistence.
 
 #### PnP delete confirmation UI
 
@@ -132,7 +132,7 @@ node tests/browser/build/build-pnp-confirmation-browser.cjs
 node tests/browser/check/check-pnp-confirmation-browser.cjs
 ```
 
-The builder writes `temp/pnp-confirmation-browser`. This is an emitted source Demo with actual Fluent Dialog and source styling; its [toolkit boundary](../../tests/fixtures/pnp-confirmation-browser/toolkit-boundary.ts) replaces the entire PnP hook/context. It does not execute the real CRUD hook, create a PnP client or prove transport/provider behavior. The checker exercises captured delete consent, cancellation, Escape and focus restoration, and rejects non-loopback requests. It owns its allocated server/browser, accepts `PLAYWRIGHT_MODULE_PATH` and `CHROME_EXECUTABLE_PATH` with the pickers defaults, and uses `PNP_CONFIRMATION_EVIDENCE` (default `.docs/maintenance/evidence/pnp-confirmation`). Cleanup writes `browser-results.json`, including partial checks/diagnostics/network, even on scenario failure; screenshots are recorded as reached. The library build supplies emitted native AMD resources for the builder preflight; the fixture still uses source styling and hook doubles, and requires no app build.
+The builder writes `temp/pnp-confirmation-browser`. This is an emitted source Demo with actual Fluent Dialog and source styling; its [toolkit boundary](../../tests/fixtures/pnp-confirmation-browser/toolkit-boundary.ts) replaces the entire PnP hook/context. It does not execute the real CRUD hook, create a PnP client or prove transport/provider behavior. The checker exercises captured delete consent, cancellation, Escape and focus restoration, and rejects non-loopback requests. It owns its allocated server/browser, accepts `PLAYWRIGHT_MODULE_PATH` and `CHROME_EXECUTABLE_PATH` with the pickers defaults, and uses `PNP_CONFIRMATION_EVIDENCE` (default `temp/verification/pnp-confirmation`). Cleanup writes `browser-results.json`, including partial checks/diagnostics/network, even on scenario failure; screenshots are recorded as reached. The library build supplies emitted native AMD resources for the builder preflight; the fixture still uses source styling and hook doubles, and requires no app build.
 
 #### Cards source and compiled
 
@@ -145,7 +145,7 @@ STYLES_PANEL_CARDS_ONLY=1 node tests/browser/build/build-styles-panel-browser.cj
 node tests/browser/check/check-cards-browser.cjs
 ```
 
-The checker reads `temp/sx-browser` then `temp/styles-panel-browser`, owning an allocated loopback server for each boundary. It does not use the external SX server or the Styles runner's fixed port. It accepts `PLAYWRIGHT_MODULE_PATH` and `CHROME_EXECUTABLE_PATH` with the pickers defaults. `CARDS_BROWSER_EVIDENCE` overrides `.docs/maintenance/evidence/cards`; successful completion writes `browser-results.json` with both boundary reports and screenshots. A source failure aborts the ordinary CLI before compiled execution and final JSON. Its explicit invalid-image route exercises fallback behavior; local source-owned scenarios and conformance checks do not establish authenticated host behavior.
+The checker reads `temp/sx-browser` then `temp/styles-panel-browser`, owning an allocated loopback server for each boundary. It does not use the external SX server or the Styles runner's fixed port. It accepts `PLAYWRIGHT_MODULE_PATH` and `CHROME_EXECUTABLE_PATH` with the pickers defaults. `CARDS_BROWSER_EVIDENCE` overrides `temp/verification/cards`; successful completion writes `browser-results.json` with both boundary reports and screenshots. A source failure aborts the ordinary CLI before compiled execution and final JSON. Its explicit invalid-image route exercises fallback behavior; local source-owned scenarios and conformance checks do not establish authenticated host behavior.
 
 Synchronize assertions with observable native boundaries: the picker fixture uses the default en-US resource aliases; a modal must own focus before sending Escape; retained diagnostic descendants can keep layout boxes while their inert panel clips them. Wait for image/font loading and stable geometry before comparing Cards media with its fallback, preserving exact equality. Configuration examples may publish no result before explicit execution, but must expose meaningful current status and never duplicate published results. Record the actual first failure and unexecuted downstream checks; do not weaken assertions or infer a compiled result after a source abort. Toolbar source/compiled localization and geometry are separate checks. Authenticated SharePoint validation remains [a separate procedure](sharepoint-validation/INDEX.md).
 
@@ -189,19 +189,23 @@ Packed-consumer checks establish actual root/domain/historical resolution, share
 
 ## Production import gates and baseline review
 
-When [full verification applies](#verification-scope), `npm run verify` includes the import-graph audit. `npm run verify:package` installs a fresh tarball consumer, runs canonical bundle/runtime/mutation gates and independent consumer TypeScript/lint/SPFx ship/solution checks. Inspect inner failures and warnings even when outer Gulp exits successfully. [The package verifier](../../scripts/verification/verify-package.cjs) writes its consumer path to `.docs/maintenance/evidence/tree-shaking/package/consumer-path.txt`; `SPFX_PACKAGE_EVIDENCE` changes that directory. Normal verification deletes its temporary consumer.
+When [full verification applies](#verification-scope), `npm run verify` includes the import-graph audit. `npm run verify:package` installs a fresh tarball consumer, runs canonical bundle/runtime/mutation gates and independent consumer TypeScript/lint/SPFx ship/solution checks. Inspect inner failures and warnings even when outer Gulp exits successfully. [The package verifier](../../scripts/verification/verify-package.cjs) publishes reports and logs under `temp/verification/tree-shaking/package/`, including available diagnostics after a verification failure. Set `SPFX_PACKAGE_EVIDENCE` to choose another report root. The root's `package-evidence.json` identifies the latest complete report set through its relative `reportDirectory`. The verifier prints that directory and updates the manifest only after copying the entire set. A write failure during publication leaves the preceding report set available.
+
+A default run cleans its temporary consumer and build files. Use `SPFX_KEEP_PACKAGE_ARTIFACTS=1` to retain the verification gates' compiled probes, raw statistics and other intermediate files. The verifier prints the retained working directory. Use `SPFX_KEEP_CONSUMER=1` to retain the installed consumer, its ship bundle and its `.sppkg` when generated. Set both flags to retain both sets of files.
 
 For diagnostics or a deliberate baseline proposal, retain one fresh successful run:
 
 ```bash
 SPFX_KEEP_CONSUMER=1 npm run verify:package
-SPFX_DIAGNOSTIC_CONSUMER="$(cat .docs/maintenance/evidence/tree-shaking/package/consumer-path.txt)"
+SPFX_PACKAGE_REPORT_ROOT="${SPFX_PACKAGE_EVIDENCE:-temp/verification/tree-shaking/package}"
+SPFX_PACKAGE_REPORTS="$(node -p 'const path = require("node:path"); const root = path.resolve(process.argv[1]); path.join(root, require(path.join(root, "package-evidence.json")).reportDirectory)' "$SPFX_PACKAGE_REPORT_ROOT")"
+SPFX_DIAGNOSTIC_CONSUMER="$(cat "$SPFX_PACKAGE_REPORTS/consumer-path.txt")"
 node scripts/verification/verify-bundle-contract.cjs --consumer-root "$SPFX_DIAGNOSTIC_CONSUMER"
 node scripts/verification/verify-bundle-contract.cjs --consumer-root "$SPFX_DIAGNOSTIC_CONSUMER" --mode audit --fixtures helper,stable-callback --output /absolute/path/to/diagnostics
 node scripts/verification/verify-bundle-contract.cjs --consumer-root "$SPFX_DIAGNOSTIC_CONSUMER" --attribution
 ```
 
-Read `consumer-path.txt` from the overridden evidence directory if configured. The [bundle CLI](../../scripts/verification/verify-bundle-contract.cjs) requires `--consumer-root`, defaults to `enforce`, reads [the canonical contract](../../tests/fixtures/tree-shaking/contract.json) and writes default evidence under `.docs/maintenance/evidence/tree-shaking/bundle-contract`. Verify actual fixture IDs before selecting a subset. Audit and optional unoptimized attribution are diagnostics; neither produces a primary gate PASS. Enforce and baseline writing require the complete canonical contract: custom/subset contracts, empty comparisons or weakened expectations cannot bypass acceptance.
+The package verifier includes `consumer-path.txt` in the published report set after creating the consumer. Use the record from a run whose consumer you retained. The [bundle CLI](../../scripts/verification/verify-bundle-contract.cjs) requires `--consumer-root`, defaults to `enforce`, reads [the canonical contract](../../tests/fixtures/tree-shaking/contract.json) and writes default evidence under `temp/verification/tree-shaking/bundle-contract`. Verify actual fixture IDs before selecting a subset. Audit and optional unoptimized attribution produce diagnostic results. Only a complete canonical enforce run can pass the required gate or produce a baseline.
 
 Normal verification never writes [the informational baseline](../../tests/fixtures/tree-shaking/baseline.json). After reviewing a complete passing run, toolchain and package/lock/config/fixture hashes, emitted initial/async assets and raw/gzip/Brotli totals, explicitly propose:
 
@@ -226,7 +230,7 @@ assert.equal(path.dirname(temporaryDirectory), fs.realpathSync(os.tmpdir()));
 assert.match(path.basename(temporaryDirectory), /^spfx-tarball-consumer-[A-Za-z0-9]+$/);
 fs.rmSync(temporaryDirectory, { recursive: true, force: true });
 NODE
-unset SPFX_DIAGNOSTIC_CONSUMER
+unset SPFX_DIAGNOSTIC_CONSUMER SPFX_PACKAGE_REPORTS SPFX_PACKAGE_REPORT_ROOT
 ```
 
 This does not search for other consumers or delete evidence. `SPFX_KEEP_CONSUMER=1` is a diagnostic opt-in; normal cleanup remains automatic.

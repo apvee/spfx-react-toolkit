@@ -30,7 +30,7 @@ jobs:
       - run: npm run package:solution
       - run: npm run verify:package
         env:
-          SPFX_PACKAGE_EVIDENCE: .docs/maintenance/evidence/tree-shaking/ci/package
+          SPFX_PACKAGE_EVIDENCE: temp/verification/tree-shaking/ci/package
       - uses: actions/upload-artifact@v4
         with:
           name: spfx-test-solution
@@ -39,5 +39,7 @@ jobs:
         if: always()
         with:
           name: tree-shaking-contract-reports
-          path: .docs/maintenance/evidence/tree-shaking/
+          path: |
+            temp/verification/tree-shaking/import-graph.json
+            temp/verification/tree-shaking/ci/package/
           if-no-files-found: warn

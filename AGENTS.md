@@ -37,7 +37,7 @@ These instructions apply to the entire repository, including `packages/`, `apps/
 ## Documentation locations
 
 - Keep maintained editorial documentation in `docs/_sources/` and API contracts/examples in owning source JSDoc. Public product documentation, API references, installation, development and SPFx validation pages under `docs/` outside `_sources/` are generated outputs.
-- Store internal plans, maintenance records, findings, review notes, and verification evidence in `.docs/maintenance/`; `.docs/` is local and Git-ignored. Keep inputs required by scripts or tests in versioned `tests/fixtures/`, never in `.docs/`.
+- Store internal maintenance records, findings and review notes in Git-ignored `.docs/`. Write generated verification evidence under `temp/verification/` and retain durable historical evidence outside the checkout. Keep reusable script and test inputs in versioned `tests/fixtures/`.
 - Keep reusable test fixtures in `tests/fixtures/`, not in documentation or evidence directories.
 - Keep this `AGENTS.md` at the repository root. Use these documentation locations even when a skill suggests a different default path.
 

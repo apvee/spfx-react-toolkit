@@ -8,7 +8,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 const harness = require('../../fixtures/formatted-text-harness.cjs');
 const { selectGeneratedShellScenario } = require('../helpers/web-part-shell-browser.helpers.cjs');
 const root = path.resolve(__dirname, '../../..');
-const output = path.resolve(process.env.TITLE_LOCALIZATION_EVIDENCE || path.join(root, '.docs/maintenance/title-toolbar-localization/browser'));
+const output = path.resolve(process.env.TITLE_LOCALIZATION_EVIDENCE || path.join(root, 'temp/verification/title-toolbar-localization/browser'));
 const checks = [];
 const diagnostics = [];
 function check(name, actual, expected) { assert.deepEqual(actual, expected, name); checks.push(name); }

@@ -3,7 +3,7 @@ const { withBrowserCleanup } = require('../helpers/browser-runtime.cjs');
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
 // The raw-webpack fixture selects the default en-US native resource dictionaries.
-const root = path.resolve(__dirname, '../../..'), directory = path.join(root, 'temp/pickers-browser'), evidence = path.resolve(process.env.PICKERS_BROWSER_EVIDENCE || path.join(root, '.docs/maintenance/evidence/pickers/dropdown'));
+const root = path.resolve(__dirname, '../../..'), directory = path.join(root, 'temp/pickers-browser'), evidence = path.resolve(process.env.PICKERS_BROWSER_EVIDENCE || path.join(root, 'temp/verification/pickers/dropdown'));
 async function main(defer) {
   fs.mkdirSync(evidence, { recursive: true });
   const server = await startFixtureServer({ directory, files: { '/': 'index.html', '/fixture.js': 'fixture.js', '/fixture.js.map': 'fixture.js.map' } });

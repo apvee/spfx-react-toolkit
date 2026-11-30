@@ -6,7 +6,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
 const expected = require('../../fixtures/sx-browser/expected.json');
-const output = path.resolve(process.env.SX_BROWSER_EVIDENCE || (process.env.SX_BROWSER_STAGE_ONLY === '1' ? '.docs/maintenance/evidence/stage' : process.env.SX_BROWSER_SHELL_ONLY === '1' ? '.docs/maintenance/evidence/web-part-shell' : '.docs/maintenance/evidence/use-sx'));
+const output = path.resolve(process.env.SX_BROWSER_EVIDENCE || path.join(__dirname, '../../..', (process.env.SX_BROWSER_STAGE_ONLY === '1' ? 'temp/verification/stage' : process.env.SX_BROWSER_SHELL_ONLY === '1' ? 'temp/verification/web-part-shell' : 'temp/verification/use-sx')));
 const label = process.env.SX_BROWSER_RUN_LABEL || (process.env.SX_BROWSER_STAGE_ONLY === '1' ? 'stage-source' : process.env.SX_BROWSER_SHELL_ONLY === '1' ? 'shell-source' : 'task-3-browser');
 const url = process.env.SX_BROWSER_URL || 'http://127.0.0.1:4317';
 const observations = [];

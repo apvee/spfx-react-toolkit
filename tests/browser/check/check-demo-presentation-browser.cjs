@@ -16,7 +16,7 @@ const observedSourceRequests = new WeakMap();
 const pilotScope = { features: Object.keys(pilotTitles).length, scenarios: Object.values(pilotTitles).reduce((sum, titles) => sum + titles.length, 0) };
 const root = path.resolve(__dirname, '../../..');
 const directory = path.join(root, process.env.DEMO_PRESENTATION_MODE === 'source' ? 'temp/demo-presentation-source-browser' : 'temp/demo-presentation-browser');
-const output = path.resolve(process.env.DEMO_PRESENTATION_EVIDENCE || path.join(root, '.docs/maintenance/evidence/demo-presentation'));
+const output = path.resolve(process.env.DEMO_PRESENTATION_EVIDENCE || path.join(root, 'temp/verification/demo-presentation'));
 const executablePath = process.env.CHROME_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const entries = [
   { key: 'providers', title: 'SPFxWebPartProvider' },

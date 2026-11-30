@@ -8,7 +8,7 @@ const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
 const { teamsDarkTheme } = require('@fluentui/react-theme');
 const root = path.resolve(__dirname, '../../..');
-const evidence = path.resolve(process.env.PAGINATION_BROWSER_EVIDENCE || path.join(root, '.docs/maintenance/evidence/pagination'));
+const evidence = path.resolve(process.env.PAGINATION_BROWSER_EVIDENCE || path.join(root, 'temp/verification/pagination'));
 
 async function verify(boundary) {
   return withBrowserCleanup(async defer => {

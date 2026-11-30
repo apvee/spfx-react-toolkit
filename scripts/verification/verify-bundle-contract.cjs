@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { measureTreeShaking, baselineSnapshot } = require('./bundle-contract.internal.cjs');
 function parseArgs(args) {
-  const options = {mode:'enforce',output:'.docs/maintenance/evidence/tree-shaking/bundle-contract',attribution:false};
+  const options = {mode:'enforce',output:path.join(__dirname, '../../temp/verification/tree-shaking/bundle-contract'),attribution:false};
   for (let i = 0; i < args.length; i++) {
     if(args[i] === '--attribution') {options.attribution=true;continue;}
     if (!['--consumer-root', '--output', '--mode', '--contract', '--fixtures', '--write-baseline'].includes(args[i]) || !args[i + 1]) throw new Error(`Invalid argument ${args[i]}`);

@@ -9,7 +9,7 @@ const ts = require('typescript');
 const root = path.resolve(__dirname, '../..');
 const label = process.env.SX_MEASURE_LABEL || 'task-6-final';
 if (!/^[a-zA-Z0-9_-]+$/.test(label)) throw new Error('Invalid measurement label');
-const output = path.resolve(process.env.SX_MEASURE_OUTPUT || path.join(root, '.docs/maintenance/evidence/use-sx'), label);
+const output = path.resolve(process.env.SX_MEASURE_OUTPUT || path.join(root, 'temp/verification/use-sx'), label);
 // Stable module resource paths keep Webpack deterministic IDs independent of the
 // evidence label. Run this script sequentially; separate logs remain archived.
 const work = path.join(root, 'temp/sx-bundle/current');

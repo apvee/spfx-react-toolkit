@@ -8,7 +8,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright')
 const { teamsDarkTheme } = require('@fluentui/react-components');
 const root = path.resolve(__dirname, '../../..');
 const directory = path.join(root, 'temp/pnp-confirmation-browser');
-const output = path.resolve(process.env.PNP_CONFIRMATION_EVIDENCE || '.docs/maintenance/evidence/pnp-confirmation');
+const output = path.resolve(process.env.PNP_CONFIRMATION_EVIDENCE || path.join(root, 'temp/verification/pnp-confirmation'));
 const checks = [], diagnostics = [], network = [], screenshots = [];
 const check = (name, actual, expected) => { checks.push({ name, actual, expected }); assert.deepEqual(actual, expected, name); };
 

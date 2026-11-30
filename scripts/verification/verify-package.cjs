@@ -11,14 +11,24 @@ const {createRequire} = require('node:module');
 const {measureTreeShaking, runInstalledGates, verifyContractMutations} = require('./bundle-contract.internal.cjs');
 const {verifyProductionRuntime} = require('./verify-production-runtime.cjs');
 const {verifyLocalizationPackage} = require('./verify-localization-package.cjs');
+const {createPackageArtifacts} = require('./package-artifacts.internal.cjs');
+const {getScenarioBlockRanges} = require('../docs/documentation-tsdoc.cjs');
 const root = path.resolve(__dirname, '../..');
 const library = path.join(root, 'packages/spfx-react-toolkit');
 const app = path.join(root, 'apps/spfx-react-toolkit-test');
 const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'spfx-tarball-consumer-')));
-const evidence = process.env.SPFX_PACKAGE_EVIDENCE
-  ? path.resolve(process.env.SPFX_PACKAGE_EVIDENCE) : path.join(root, '.docs/maintenance/evidence/tree-shaking/package');
-assert.ok(evidence !== temp && !evidence.startsWith(temp + path.sep), 'Package evidence must remain outside the temporary consumer');
-fs.mkdirSync(evidence, { recursive: true });
+const destination = process.env.SPFX_PACKAGE_EVIDENCE
+  ? path.resolve(process.env.SPFX_PACKAGE_EVIDENCE) : path.join(root, 'temp/verification/tree-shaking/package');
+const lifecycle = (() => {
+  try {
+    assert.ok(destination !== temp && !destination.startsWith(temp + path.sep), 'Package evidence must remain outside the temporary consumer');
+    return createPackageArtifacts({destination, consumerRoot: temp, keepArtifacts: process.env.SPFX_KEEP_PACKAGE_ARTIFACTS === '1'});
+  } catch (error) {
+    fs.rmSync(temp, {recursive:true, force:true});
+    throw error;
+  }
+})();
+const evidence = lifecycle.reports;
 const commandResults = [];
 const stripAnsi = text => text.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
 function run(args, cwd, { prepareMetadata = false } = {}) {
@@ -56,8 +66,8 @@ function run(args, cwd, { prepareMetadata = false } = {}) {
     error: result.error?.message, failureMarkers, warnings });
   fs.writeFileSync(path.join(evidence, 'commands.json'), JSON.stringify(commandResults, null, 2));
   assert.ifError(result.error);
-  assert.equal(result.status, 0, `npm ${args.join(' ')} failed; evidence: ${evidence}`);
-  assert.deepEqual(failureMarkers, [], `npm ${args.join(' ')} reported subprocess failure despite wrapper status ${result.status}; evidence: ${evidence}`);
+  assert.equal(result.status, 0, `npm ${args.join(' ')} failed; evidence: ${destination}`);
+  assert.deepEqual(failureMarkers, [], `npm ${args.join(' ')} reported subprocess failure despite wrapper status ${result.status}; evidence: ${destination}`);
   return stdout;
 }
 
@@ -97,6 +107,21 @@ function assertPackedImports(packedPaths) {
   }
 }
 
+function normalizeDeclarationDocs(node, source, sourceOwned = false) {
+  return (node.jsDoc ?? []).map(doc => {
+    const raw = doc.getText(source);
+    let comment = raw;
+    if (sourceOwned) {
+      // Match the compiler's canonical scenario removal only on the source.
+      // Emitted comments remain unfiltered so leaked scenarios still fail.
+      for (const {pos, end} of [...getScenarioBlockRanges(raw)].reverse()) {
+        comment = comment.slice(0, pos) + comment.slice(end);
+      }
+      if (/^\/\*\*[\s*]*\*\/$/u.test(comment)) comment = '';
+    }
+    return comment.replace(/\s+/g, ' ').trim();
+  }).filter(Boolean).join(' ');
+}
 function assertEmittedStyleJSDoc(packedPaths) {
   const styleEntry = path.join(library, 'src/helpers/styles/index.ts');
   const surface = collectPublicSurfaces([path.join(library, 'src/controls/index.ts'), styleEntry, path.join(library, 'src/hooks/useSx.ts')]).flat();
@@ -104,7 +129,6 @@ function assertEmittedStyleJSDoc(packedPaths) {
     return source.statements.find(node => node.name?.text === name ||
       (ts.isVariableStatement(node) && node.declarationList.declarations.some(declaration => declaration.name.text === name)));
   }
-  const normalizeDocs = (node, source) => (node.jsDoc ?? []).map(doc => doc.getText(source).replace(/\s+/g, ' ').trim()).join(' ');
   for (const declaration of surface) {
     const relative = path.relative(path.join(library, 'src'), declaration.filePath).replace(/\.tsx?$/, '.d.ts');
     const packedFile = 'lib/' + relative.split(path.sep).join('/');
@@ -115,14 +139,17 @@ function assertEmittedStyleJSDoc(packedPaths) {
     const emitted = findDeclaration(emittedSource, name);
     const original = findDeclaration(originalSource, name);
     assert.ok(emitted && original, `Missing emitted declaration: ${declaration.name}`);
-    assert.ok(normalizeDocs(emitted, emittedSource), `Missing emitted JSDoc: ${declaration.name}`);
-    assert.equal(normalizeDocs(emitted, emittedSource), normalizeDocs(original, originalSource), `JSDoc changed during emission: ${declaration.name}`);
+    const expectedDocs = normalizeDeclarationDocs(original, originalSource, true);
+    if (expectedDocs) assert.ok(normalizeDeclarationDocs(emitted, emittedSource), `Missing emitted JSDoc: ${declaration.name}`);
+    assert.equal(normalizeDeclarationDocs(emitted, emittedSource), expectedDocs, `JSDoc changed during emission: ${declaration.name}`);
     for (const member of declaration.members) {
       const memberName = member.name.split('.').pop();
       const originalMember = original.members.find(node => node.name?.text === memberName);
       const emittedMember = emitted.members.find(node => node.name?.text === memberName);
-      assert.ok(emittedMember && normalizeDocs(emittedMember, emittedSource), `Missing emitted member JSDoc: ${member.name}`);
-      assert.equal(normalizeDocs(emittedMember, emittedSource), normalizeDocs(originalMember, originalSource), `Member JSDoc changed during emission: ${member.name}`);
+      assert.ok(emittedMember, `Missing emitted member: ${member.name}`);
+      const expectedMemberDocs = normalizeDeclarationDocs(originalMember, originalSource, true);
+      if (expectedMemberDocs) assert.ok(normalizeDeclarationDocs(emittedMember, emittedSource), `Missing emitted member JSDoc: ${member.name}`);
+      assert.equal(normalizeDeclarationDocs(emittedMember, emittedSource), expectedMemberDocs, `Member JSDoc changed during emission: ${member.name}`);
     }
   }
   fs.writeFileSync(path.join(evidence, 'style-declarations.json'), JSON.stringify({ declarations: surface.map(item => item.name), count: surface.length }, null, 2));
@@ -130,6 +157,7 @@ function assertEmittedStyleJSDoc(packedPaths) {
 }
 async function main() {
 const started=Date.now();
+let failure;
 try {
   run(['run','build:library'],root);
   const packed = JSON.parse(execFileSync('npm',['pack','--json','--pack-destination',temp],{cwd:library,encoding:'utf8'}))[0];
@@ -709,11 +737,11 @@ export function useCallbackContracts(): { text: string; pending: Promise<{ id: n
     { args: ['exec', '--', 'tsc', '--noEmit', '--strict', '--skipLibCheck', '--target', 'es2020', '--module', 'esnext', '--moduleResolution', 'node', '--jsx', 'react', 'compatibility/description-list-package-consumer.tsx', 'compatibility/content-card-package-consumer.tsx', 'compatibility/access-trim-package-consumer.tsx'] },
     { args: ['run', 'package:solution'], prepareMetadata: true },
   ];
-  const productionReports = await runInstalledGates({consumerRoot:fs.realpathSync(consumer),outputDir:evidence,failures:consumerFailures,
+  const productionReports = await runInstalledGates({consumerRoot:fs.realpathSync(consumer),outputDir:lifecycle.artifacts,failures:consumerFailures,
     bundle:options=>measureTreeShaking({...options,mode:'enforce',contract:JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/tree-shaking/contract.json')))}),
     runtime:verifyProductionRuntime,mutations:verifyContractMutations,
     independent:async()=>{
-      try { await verifyLocalizationPackage({consumerRoot:fs.realpathSync(consumer),outputDir:path.join(evidence,'localization')}); }
+      try { await verifyLocalizationPackage({consumerRoot:fs.realpathSync(consumer),outputDir:path.join(lifecycle.artifacts,'localization')}); }
       catch (error) { consumerFailures.push({ args: ['localization-spfx-matrix'], message: error.message }); }
       for (const step of consumerSteps) {
       try { run(step.args, consumer, step); }
@@ -724,10 +752,21 @@ export function useCallbackContracts(): { text: string; pending: Promise<{ id: n
     consumer, durationMs:Date.now()-started, packedFiles: packed.files.length, packedBytes: packed.size,
     documentedDeclarations, production: Object.fromEntries(Object.entries(productionReports).map(([name,report])=>[name,{complete:report.complete,passed:report.passed,durationMs:report.durationMs}])), failures: consumerFailures,
   }, null, 2));
-  assert.deepEqual(consumerFailures, [], `Isolated consumer verification failed; inspect every command in ${evidence}`);
+  assert.deepEqual(consumerFailures, [], `Isolated consumer verification failed; inspect every command in ${destination}`);
   console.log(`Tarball consumer passed: ${packed.files.length} files; ${packed.size} bytes; ${documentedDeclarations} preserved JSDoc declarations; TypeScript, public/deep imports, SPFx ship bundle and solution. Consumer: ${consumer}`);
+} catch (error) {
+  failure = error;
+  throw error;
 } finally {
-  if(process.env.SPFX_KEEP_CONSUMER !== '1') fs.rmSync(temp,{recursive:true,force:true});
+  try {
+    const reportDirectory = lifecycle.finalize({ passed: !failure, durationMs: Date.now()-started,
+      failure: failure ? { message: failure.message, stack: failure.stack } : undefined,
+      consumerAvailability: { retained: process.env.SPFX_KEEP_CONSUMER === '1' && fs.existsSync(path.join(temp, 'consumer')), directory: process.env.SPFX_KEEP_CONSUMER === '1' && fs.existsSync(path.join(temp, 'consumer')) ? path.join(temp, 'consumer') : undefined } });
+    console.log(`Package evidence: ${reportDirectory}`);
+    if (process.env.SPFX_KEEP_PACKAGE_ARTIFACTS === '1') console.log(`Package build artifacts retained: ${lifecycle.work}`);
+  } finally {
+    if(process.env.SPFX_KEEP_CONSUMER !== '1') fs.rmSync(temp,{recursive:true,force:true});
+  }
 }
 
 }

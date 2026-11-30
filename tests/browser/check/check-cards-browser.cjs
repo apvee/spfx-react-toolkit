@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
 const root = path.resolve(__dirname, '../../..');
-const evidence = path.resolve(process.env.CARDS_BROWSER_EVIDENCE || path.join(root, '.docs/maintenance/evidence/cards'));
+const evidence = path.resolve(process.env.CARDS_BROWSER_EVIDENCE || path.join(root, 'temp/verification/cards'));
 async function verify(boundary) {
   return withBrowserCleanup(async defer => {
     const directory = path.join(root, 'temp', boundary === 'source' ? 'sx-browser' : 'styles-panel-browser');
