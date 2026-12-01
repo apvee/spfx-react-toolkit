@@ -71,7 +71,7 @@ test('CLI --check overrides write, rejects unknown env and arguments, and valida
   assert.match(invalid.stderr, /TS1109/);
   assert.deepEqual(snapshot(root), initial);
 });
-test('library build keeps compilation/localization and CI checks explicit generated artifacts before build', () => {
+test('library build compiles and localizes while CI verifies the workspace before sample packaging', () => {
   const metadata = require('../packages/spfx-react-toolkit/package.json');
   assert.equal(metadata.scripts.build, 'node scripts/localization-resources.cjs --check-inventory && node scripts/compile-library.cjs && node scripts/localization-resources.cjs --emit');
   assert.equal(metadata.scripts['pack:artifact'], 'node scripts/pack-library.cjs');
@@ -83,9 +83,20 @@ test('library build keeps compilation/localization and CI checks explicit genera
   assert.equal(root.scripts['generated:check'], 'node scripts/docs/generated.cjs --check');
   const workflow = fs.readFileSync(path.join(repository, '.github/workflows/verify.yml'), 'utf8');
   assert.ok(!workflow.includes('TOOLKIT_DOCS_MODE'));
-  assert.ok(workflow.indexOf('scripts/docs/generated.cjs --check') < workflow.indexOf('- run: npm run build'));
-  assert.match(workflow, /network-namespace-probe.cjs/);
-  for (const command of ['build', 'package:solution', 'verify:package']) assert.ok(workflow.includes('- run: npm run ' + command));
+  const commands = Array.from(workflow.matchAll(/^[ \t]+(?:(?:- )?run: (npm run .+)|(run_ship_task .+))$/gm),
+    ([, npmCommand, shipCommand]) => npmCommand ?? shipCommand);
+  assert.deepEqual(commands, [
+    'npm run verify:docs-reproducibility',
+    'npm run build',
+    'npm run verify',
+    'run_ship_task bundle:ship',
+    'run_ship_task package:solution',
+    'npm run verify:package',
+  ]);
+  assert.ok(workflow.includes('npm run "$1" --workspace @apvee/spfx-react-toolkit-test'));
+  assert.match(workflow, /NODE_OPTIONS: --require [^\n]*\/scripts\/verification\/gulp-build-metadata-preload\.cjs/);
+  const beforeBuild = workflow.slice(0, workflow.indexOf('run: npm run build\n'));
+  assert.match(beforeBuild, /sudo -n unshare --net[\s\S]*network-namespace-probe\.cjs[\s\S]*scripts\/docs\/generated\.cjs --check/);
 });
 const generationTimeoutMs = 180000;
 const realBuildTimeoutMs = 110000;

@@ -39,7 +39,7 @@
     "@griffel/core": "1.21.4",
     "@griffel/react": "1.7.8",
     "@fluentui/react-shared-contexts": "9.26.4",
-    "@fluentui/react-provider": "9.22.8",
+    "@fluentui/react-provider": "9.22.21",
     "@fluentui/react-components": "9.74.9",
     "react-hook-form": "7.87.0",
     "@fluentui/react-datepicker-compat": "0.6.16",
@@ -59,7 +59,6 @@
     "@types/react-dom": "17.0.17",
     "@types/webpack-env": "1.15.3",
     "eslint": "8.57.1",
-    "eslint-plugin-react-hooks": "4.3.0",
     "gulp": "4.0.2",
     "typescript": "5.3.3"
   }

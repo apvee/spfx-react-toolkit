@@ -69,6 +69,17 @@ test('all actual consuming owners resolve one real React/DOM, Griffel and Fluent
     const metadata = packageMetadata(owner);
     checkOwner(owner, createRequire(hostRequire.resolve(owner)), { ...metadata.dependencies, ...metadata.peerDependencies });
   }
+  const sampleRequire = dependencyRoot === root
+    ? createRequire(path.join(root, 'apps/spfx-react-toolkit-test/package.json'))
+    : hostRequire;
+  const componentsRequire = createRequire(sampleRequire.resolve('@fluentui/react-components'));
+  const providerPath = fs.realpathSync(sampleRequire.resolve('@fluentui/react-provider'));
+  assert.equal(fs.realpathSync(componentsRequire.resolve('@fluentui/react-provider')), providerPath,
+    'Fluent UI components and the sample must resolve one FluentProvider');
+  const providerRequire = createRequire(providerPath);
+  assert.equal(fs.realpathSync(providerRequire.resolve('@fluentui/react-shared-contexts')),
+    fs.realpathSync(sampleRequire.resolve('@fluentui/react-shared-contexts')), 'FluentProvider must use the sample contexts');
+  identities['@fluentui/react-components']['@fluentui/react-provider'] = providerPath;
   if (dependencyRoot === root) {
     for (const owner of ['packages/spfx-react-toolkit', 'apps/spfx-react-toolkit-test']) {
       const ownerRequire = createRequire(path.join(root, owner, 'package.json'));

@@ -27,7 +27,25 @@ jobs:
       - run: npm run build
       - name: Verify behavior, contracts and native demo reachability
         run: npm run verify
-      - run: npm run package:solution
+      - name: Bundle and package the verified sample
+        shell: bash
+        env:
+          NODE_OPTIONS: --require "${{ github.workspace }}/scripts/verification/gulp-build-metadata-preload.cjs"
+        run: |
+          run_ship_task() {
+            local log="$RUNNER_TEMP/sample-$1.log"
+            npm run "$1" --workspace @apvee/spfx-react-toolkit-test 2>&1 | tee "$log"
+            node - "$log" <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const { parseBuildOutput } = require('./scripts/verification/build-output.internal.cjs');
+          const log = process.argv[2];
+          const { failureMarkers } = parseBuildOutput({ stdout: fs.readFileSync(log, 'utf8') });
+          assert.deepEqual(failureMarkers, [], `SPFx ship task failed. See ${log}`);
+          NODE
+          }
+          run_ship_task bundle:ship
+          run_ship_task package:solution
       - run: npm run verify:package
         env:
           SPFX_PACKAGE_EVIDENCE: temp/verification/tree-shaking/ci/package

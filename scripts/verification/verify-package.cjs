@@ -679,12 +679,20 @@ export function useCallbackContracts(): { text: string; pending: Promise<{ id: n
     assert.equal(from('@griffel/core').DEFINITION_LOOKUP_TABLE, core.DEFINITION_LOOKUP_TABLE,
       'Duplicate Griffel definition registry');
   }
-  const providerRequire = createRequire(hostRequire.resolve('@fluentui/react-provider/package.json'));
-  assert.equal(fs.realpathSync(providerRequire.resolve('@fluentui/react-shared-contexts')),
+  const componentsRequire = createRequire(sharedPaths['@fluentui/react-components']);
+  const providerPath = fs.realpathSync(hostRequire.resolve('@fluentui/react-provider'));
+  assert.equal(fs.realpathSync(componentsRequire.resolve('@fluentui/react-provider')), providerPath,
+    'Fluent UI components and the consumer must resolve one FluentProvider');
+  const providerRequire = createRequire(providerPath);
+  const providerContexts = fs.realpathSync(providerRequire.resolve('@fluentui/react-shared-contexts'));
+  assert.equal(providerContexts,
     fs.realpathSync(hostRequire.resolve('@fluentui/react-shared-contexts')), 'FluentProvider must use the shared contexts');
   // Compat dependencies and the official schema resolver must reach the same
   // host runtimes even when resolved from their own package location.
-  const nestedRuntimePaths = {};
+  const nestedRuntimePaths = {
+    '@fluentui/react-components': { '@fluentui/react-provider': providerPath },
+    '@fluentui/react-provider': { '@fluentui/react-shared-contexts': providerContexts },
+  };
   for (const owner of ['@fluentui/react-datepicker-compat', '@fluentui/react-timepicker-compat', '@fluentui/react-calendar-compat', '@fluentui/react-charts', '@fluentui/chart-utilities', '@fluentui/react-table', '@hookform/resolvers']) {
     const from = createRequire(hostRequire.resolve(owner));
     const peers = owner === '@hookform/resolvers' ? ['react', 'react-hook-form']

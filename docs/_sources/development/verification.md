@@ -10,7 +10,7 @@ For localized changes, run affected tests and relevant workspace/static checks. 
 
 Run full `npm run verify` and `npm run verify:package` only when explicitly requested, preparing a release, or changing demonstrated repository-wide contracts such as shared harnesses, workspace tooling, dependency resolution or package/import boundaries. State the trigger before launching them. These scope rules override generic workflow defaults requiring the whole suite after every edit. Root `npm test` runs all `tests/*.test.cjs`; select specific files with `node --test tests/<affected>.test.cjs` for bounded work. `npm run typecheck` and `npm run lint` cover both workspaces; [package scripts](../../../package.json) define the actual gate composition.
 
-Lifecycle `prepublishOnly` guards are checks, not publishing instructions. Local verification authorizes no push, merge, npm publication, deployment or tenant approval.
+The public library workspace runs its `prepublishOnly` checks during the npm publish lifecycle. Local verification authorizes no push, merge, npm publication, deployment or tenant approval.
 
 ## Sample and component checks
 
